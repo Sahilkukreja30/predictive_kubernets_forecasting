@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictive Kubernetes Autoscaler — Live Control & Telemetry</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0e1525;
+      --bg-elevated: #141e33;
+      --bg-hover: #1a2742;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(167, 139, 250, 0.08), transparent 60%),
+        var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: rgba(14, 21, 37, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(167, 139, 250, 0.28));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--cyan);
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .pill.cyan { color: var(--cyan); background: var(--cyan-soft); border-color: rgba(34, 211, 238, 0.3); }
+    .pill.emerald { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.3); }
+    .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.3); }
+    .pill.violet { color: var(--violet); background: var(--violet-soft); border-color: rgba(167, 139, 250, 0.3); }
+    .pill.rose { color: var(--rose); background: var(--rose-soft); border-color: rgba(251, 113, 133, 0.3); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .dot.active { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.warming, .dot.ready { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot.offline, .dot.warning { background: var(--rose); }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pipeline-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+    }
+
+    .pipeline-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      margin-right: 6px;
+    }
+
+    .arrow { color: var(--text-muted); font-size: 12px; }
+
+    /* Buttons & Inputs */
+    button, select, input {
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: rgba(148, 163, 184, 0.45); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-color: transparent;
+      color: #04111f;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.28); }
+
+    .btn-rose { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
+    .btn-rose:hover:not(:disabled) { background: rgba(251, 113, 133, 0.26); }
+
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.28); }
+
+    .btn-violet.active {
+      background: rgba(167, 139, 250, 0.28);
+      border-color: var(--violet);
+      color: #ede9fe;
+      box-shadow: 0 0 16px rgba(167, 139, 250, 0.28);
+    }
+
+    .input, .select {
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      color: var(--text-primary);
+      padding: 7px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--cyan); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--accent, var(--cyan));
+      opacity: 0.75;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .kpi-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pod-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .pod-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    }
+    .pod-dot.pending { background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+    .pod-dot.ghost { background: rgba(148, 163, 184, 0.16); border: 1px dashed rgba(167, 139, 250, 0.6); box-shadow: none; }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+    }
+    .swatch.dashed {
+      background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+      height: 2px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    .chart-wrap.sm {
+      height: 190px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 20, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 10;
+      min-width: 165px;
+    }
+
+    /* Locust Interactive Control Panel */
+    .control-group {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .delta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      justify-content: space-between;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .preset-btn span.meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    .pod-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .pod-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+
+    .pod-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .pod-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kv-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .kv-k { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .kv-v { font-size: 14px; font-weight: 700; }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner.show { display: flex; }
+    .banner.demo { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.35); color: #ddd6fe; }
+    .banner.error { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); color: #fecdd3; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: rgba(14, 21, 37, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .delta-grid { grid-template-columns: repeat(2, 1fr); }
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">K8s</div>
+        <div>
+          <h1>Predictive Kubernetes Autoscaler</h1>
+          <div class="brand-sub">
+            <span>Workload: <strong id="workloadName">test-app</strong></span>
+            <span>•</span>
+            <span>Capacity: <strong id="capacityPerPod">20</strong> RPS / pod</span>
+            <span>•</span>
+            <span id="lastUpdated">Syncing...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="demoToggleBtn" class="btn" title="Preview dashboard with interactive simulated cluster & traffic when K8s/Prometheus is offline">
+          Demo Simulation: OFF
+        </button>
+        <select id="pollIntervalSelect" class="select" aria-label="Refresh interval">
+          <option value="2000">Refresh: 2s</option>
+          <option value="5000">Refresh: 5s</option>
+          <option value="0">Paused</option>
+        </select>
+        <a id="locustUiLink" href="http://localhost:8089" target="_blank" rel="noreferrer" class="btn">Locust UI ↗</a>
+        <a href="http://localhost:9090" target="_blank" rel="noreferrer" class="btn">Prometheus ↗</a>
+        <a href="/docs" target="_blank" rel="noreferrer" class="btn">API Docs ↗</a>
+      </div>
+    </header>
+
+    <div id="modeBanner" class="banner demo">
+      <span><strong>Demo Simulation Mode Active</strong> — Interactive Locust buttons, Prophet forecast curve, and Pod scaling are simulated locally for preview. Switch off to return to Live Cluster telemetry.</span>
+      <button id="exitDemoBtn" class="btn btn-rose">Switch to Live Mode</button>
+    </div>
+
+    <div id="errorBanner" class="banner error">
+      <span id="errorText"></span>
+    </div>
+
+    <!-- Pipeline Health Strip -->
+    <div class="pipeline-strip">
+      <span class="pipeline-label">Pipeline</span>
+      <span class="pill" id="pipe-locust"><span class="dot"></span> Locust</span>
+      <span class="arrow">→</span>
+      <span class="pill" id="pipe-prometheus"><span class="dot"></span> Prometheus</span>
+      <span class="arrow">→</span>
+      <span class="pill" id="pipe-prophet"><span class="dot"></span> Prophet ML</span>
+      <span class="arrow">→</span>
+      <span class="pill" id="pipe-operator"><span class="dot"></span> Go Operator</span>
+      <span class="arrow">→</span>
+      <span class="pill" id="pipe-kubernetes"><span class="dot"></span> K8s Pods</span>
+      <span style="margin-left:auto;color:var(--text-secondary);font-size:11.5px;" id="modelStatusText">Checking telemetry...</span>
+    </div>
+
+    <!-- Top 5 KPIs -->
+    <section class="kpi-grid">
+      <div class="card kpi-card" style="--accent: var(--cyan);">
+        <div class="kpi-header">
+          <span>Current Demand</span>
+          <span class="pill cyan" id="demandSourcePill">LIVE</span>
+        </div>
+        <div>
+          <span class="kpi-value" id="kpiCurrentRps">0.0</span>
+          <span class="kpi-unit">req/s</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiUtilization">Capacity util: 0%</span>
+          <span id="kpiClusterCapacity">Cap: 0 RPS</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card" style="--accent: var(--amber);">
+        <div class="kpi-header">
+          <span>Predicted Peak (+120s)</span>
+          <span class="pill amber" id="forecastHorizonPill">+2m</span>
+        </div>
+        <div>
+          <span class="kpi-value" id="kpiPredictedRps">0.0</span>
+          <span class="kpi-unit">req/s</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiConfidence">95% CI: —</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card" style="--accent: var(--emerald);">
+        <div class="kpi-header">
+          <span>Current Number of Pods</span>
+          <span class="pill emerald" id="k8sContextPill">offline</span>
+        </div>
+        <div>
+          <span class="kpi-value" id="kpiCurrentPods">0</span>
+          <span class="kpi-unit" id="kpiReadyPodsUnit">/ 0 ready</span>
+        </div>
+        <div class="pod-dots" id="currentPodDots"></div>
+      </div>
+
+      <div class="card kpi-card" style="--accent: var(--violet);">
+        <div class="kpi-header">
+          <span>Demand Pods</span>
+          <span class="pill violet" id="scalingDeltaPill">IN SYNC</span>
+        </div>
+        <div>
+          <span class="kpi-value" id="kpiDemandPods">1</span>
+          <span class="kpi-unit">pods</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiReplicaBounds">Bounds: 1 – 10</span>
+          <span id="kpiRawRecommended">Raw: 1</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card" style="--accent: var(--rose);">
+        <div class="kpi-header">
+          <span>Locust Virtual Users</span>
+          <span class="pill" id="locustStatePill"><span class="dot"></span> offline</span>
+        </div>
+        <div>
+          <span class="kpi-value" id="kpiLocustUsers">0</span>
+          <span class="kpi-unit">users</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiLocustRps">0.0 req/s</span>
+          <span id="kpiLocustLatency">p95: 0 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Charts + Interactive Locust Controls -->
+    <section class="main-grid">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h2>Current Demand &amp; Prophet Forecast (RPS)</h2>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:var(--cyan);"></span>Actual RPS</span>
+              <span class="legend-item"><span class="swatch dashed" style="color:var(--amber);"></span>Prophet Forecast</span>
+              <span class="legend-item"><span class="swatch" style="background:rgba(245,158,11,0.35);height:8px;"></span>Confidence Band</span>
+              <span class="legend-item"><span class="swatch dashed" style="color:var(--rose);"></span>Current Pod Capacity</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="demandChart"></canvas>
+            <div id="demandTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2>Current Pods vs Demand Pods</h2>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:var(--emerald);"></span>Current Pods</span>
+              <span class="legend-item"><span class="swatch dashed" style="color:var(--violet);"></span>Demand Pods</span>
+            </div>
+          </div>
+          <div class="chart-wrap sm">
+            <canvas id="podsChart"></canvas>
+            <div id="podsTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Locust Control Center -->
+      <div class="card">
+        <div class="section-title">
+          <h2>Interactive Load Controller (Locust)</h2>
+          <span class="pill" id="locustModePill">MANUAL</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Target Host &amp; Engine</span>
+            <span id="locustManagedLabel" style="font-weight:500;text-transform:none;">—</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="targetHostInput" class="input" type="text" value="http://localhost:8082" style="flex:1;" aria-label="Target host URL" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="launchLocustBtn" class="btn btn-emerald" style="flex:1;">Start / Connect Locust</button>
+            <button id="stopLocustBtn" class="btn btn-rose" style="flex:1;">Stop Load (0 Users)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Instant User Adjustment</span>
+            <span>Active: <strong id="controlActiveUsers" style="color:var(--text-primary);">0</strong></span>
+          </div>
+          <div class="delta-grid">
+            <button class="btn btn-rose delta-btn" data-delta="-25">-25 Users</button>
+            <button class="btn btn-rose delta-btn" data-delta="-10">-10 Users</button>
+            <button class="btn btn-rose delta-btn" data-delta="-5">-5 Users</button>
+            <button class="btn btn-rose delta-btn" data-delta="-1">-1 User</button>
+            <button class="btn btn-emerald delta-btn" data-delta="1">+1 User</button>
+            <button class="btn btn-emerald delta-btn" data-delta="5">+5 Users</button>
+            <button class="btn btn-emerald delta-btn" data-delta="10">+10 Users</button>
+            <button class="btn btn-emerald delta-btn" data-delta="25">+25 Users</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Exact Users &amp; Spawn Rate</span>
+            <span>Set target directly</span>
+          </div>
+          <div class="slider-row">
+            <input id="userSlider" type="range" min="0" max="250" value="25" />
+            <input id="userNumber" class="input" type="number" min="0" max="1000" value="25" aria-label="Target users" />
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <label style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">Spawn rate/s</label>
+            <input id="spawnRateInput" class="input" type="number" min="1" max="200" value="10" style="width:76px;" />
+            <button id="applyUsersBtn" class="btn btn-primary" style="flex:1;">Apply Load</button>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>Demo Scenario Presets</span>
+            <span>For Mentor / External</span>
+          </div>
+          <div class="preset-grid">
+            <button class="btn preset-btn" data-users="15" data-rate="10">
+              <span>Calm Traffic</span><span class="meta">15 users</span>
+            </button>
+            <button class="btn preset-btn" data-users="45" data-rate="15">
+              <span>Moderate Load</span><span class="meta">45 users</span>
+            </button>
+            <button class="btn preset-btn" data-users="85" data-rate="20">
+              <span>Heavy Load</span><span class="meta">85 users</span>
+            </button>
+            <button class="btn preset-btn btn-amber" data-users="140" data-rate="30">
+              <span>Sudden Spike</span><span class="meta">140 users</span>
+            </button>
+          </div>
+          <button id="sineToggleBtn" class="btn btn-violet" style="width:100%;margin-top:8px;">
+            Toggle Auto Sine-Wave (20 ↔ 120 users)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Fleet & Operator Details -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="section-title">
+          <h2>Kubernetes Pod Fleet (<span id="podCountLabel">0</span>)</h2>
+          <span class="pill" id="deploymentSummaryPill">test-app</span>
+        </div>
+        <div id="podList" class="pod-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>PredictiveAutoscaler Operator</h2>
+          <span class="pill" id="operatorNamePill">test-app-scaler</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-box">
+            <div class="kv-k">Replica Guardrails</div>
+            <div class="kv-v" id="opBounds">1 – 10 pods</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-k">Poll Interval</div>
+            <div class="kv-v" id="opPoll">15s</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-k">Last Scale Event</div>
+            <div class="kv-v" id="opLastScale">—</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-k">Locust Reliability</div>
+            <div class="kv-v" id="opLocustFail">0.0% fail</div>
+          </div>
+        </div>
+        <div class="kv-box" style="margin-top:10px;">
+          <div class="kv-k">Controller Message</div>
+          <div class="kv-v" id="opMessage" style="font-size:12.5px;font-weight:500;color:var(--text-secondary);">Waiting for cluster status...</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      demoMode: false,
+      pollMs: 2000,
+      timer: null,
+      latestData: null,
+      sliderDirty: false,
+      sim: {
+        users: 30,
+        spawnRate: 10,
+        mode: "manual",
+        currentPods: 2,
+        demandPods: 2,
+        tick: 0,
+        timeline: [],
+        lastScaleTs: Date.now() - 25000,
+      },
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function fmtTime(ms) {
+      const d = new Date(ms);
+      return d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function setPipelinePill(id, status, label) {
+      const node = el(id);
+      const dot = node.querySelector(".dot");
+      dot.className = "dot " + (status || "offline");
+      node.lastChild.textContent = " " + label;
+    }
+
+    // --- Demo Simulation Engine (explicit opt-in preview only) ---
+    function initSimulation() {
+      const now = Date.now();
+      state.sim.timeline = [];
+      for (let i = 36; i >= 0; i--) {
+        const ts = now - i * 3000;
+        const wave = Math.sin((36 - i) * 0.22) * 12;
+        const actual = Math.max(4, 30 + wave + (Math.random() - 0.5) * 3);
+        const predicted = Math.max(4, 30 + Math.sin((36 - i + 4) * 0.22) * 14);
+        const demPods = Math.max(1, Math.min(10, Math.ceil(predicted / 20)));
+        const curPods = i > 2 ? demPods : Math.max(1, demPods);
+        state.sim.timeline.push({
+          ts,
+          actual_rps: Number(actual.toFixed(2)),
+          predicted_demand: Number(predicted.toFixed(2)),
+          current_pods: curPods,
+          demand_pods: demPods,
+          locust_users: Math.round(actual),
+          locust_rps: Number(actual.toFixed(2)),
+        });
+      }
+    }
+
+    function stepSimulation() {
+      const s = state.sim;
+      s.tick += 1;
+      if (s.mode === "sine_wave") {
+        const cyclePos = ((s.tick * 2) % 300) / 300;
+        const wave = (Math.sin(cyclePos * 2 * Math.pi - Math.PI / 2) + 1) / 2;
+        s.users = Math.round(20 + 100 * wave);
+      }
+      const now = Date.now();
+      const targetRps = s.users * 0.96 + (Math.random() - 0.5) * Math.max(1.5, s.users * 0.06);
+      const actualRps = Math.max(0, Number(targetRps.toFixed(2)));
+      const leadShift = s.mode === "sine_wave"
+        ? Math.sin((((s.tick * 2 + 45) % 300) / 300) * 2 * Math.PI - Math.PI / 2) * 50 + 70
+        : s.users * 1.02 + (s.users > 60 ? 6 : 0);
+      const predicted = Math.max(0, Number(leadShift.toFixed(2)));
+      s.demandPods = Math.max(1, Math.min(10, Math.ceil(predicted / 20)));
+      if (s.currentPods !== s.demandPods && s.tick % 2 === 0) {
+        s.currentPods += s.currentPods < s.demandPods ? 1 : -1;
+        s.lastScaleTs = now;
+      }
+
+      s.timeline.push({
+        ts: now,
+        actual_rps: actualRps,
+        predicted_demand: predicted,
+        current_pods: s.currentPods,
+        demand_pods: s.demandPods,
+        locust_users: s.users,
+        locust_rps: actualRps,
+      });
+      if (s.timeline.length > 160) s.timeline.shift();
+
+      const forecastCurve = [];
+      for (let sec = 5; sec <= 120; sec += 5) {
+        const fTs = now + sec * 1000;
+        const val = s.mode === "sine_wave"
+          ? 20 + 100 * ((Math.sin((((s.tick * 2 + sec) % 300) / 300) * 2 * Math.PI - Math.PI / 2) + 1) / 2)
+          : actualRps + (predicted - actualRps) * (sec / 120);
+        const spread = Math.max(2.5, val * 0.08);
+        forecastCurve.push({
+          ts: fTs,
+          yhat: Number(val.toFixed(2)),
+          lower: Number(Math.max(0, val - spread).toFixed(2)),
+          upper: Number((val + spread).toFixed(2)),
+        });
+      }
+      const peak = forecastCurve.reduce((a, b) => (b.yhat > a.yhat ? b : a), forecastCurve[0]);
+
+      const pods = [];
+      for (let i = 0; i < s.currentPods; i++) {
+        pods.push({
+          name: `test-app-7b9d4f-${String.fromCharCode(97 + i)}x${10 + i}`,
+          phase: "Running",
+          ready: true,
+          restarts: 0,
+          ip: `10.244.1.${12 + i}`,
+          node: i % 2 === 0 ? "kind-worker" : "kind-worker2",
+        });
+      }
+
+      return {
+        timestamp: now,
+        workload: "test-app",
+        capacity_per_pod: 20,
+        current_rps: actualRps,
+        demand_source: "demo-sim",
+        prometheus: {
+          prometheus_connected: true,
+          current_rps: actualRps,
+          observation_count: 120,
+          model_ready: true,
+          model_status: "Demo simulation active (simulated Prophet + K8s)",
+          history: s.timeline.map((p) => ({ ts: p.ts, rps: p.actual_rps })),
+          forecast: forecastCurve,
+        },
+        forecast: {
+          horizon_seconds: 120,
+          predicted_demand: peak.yhat,
+          confidence_lower: peak.lower,
+          confidence_upper: peak.upper,
+          recommended_replicas: Math.max(1, Math.ceil(peak.yhat / 20)),
+          clamped_replicas: s.demandPods,
+          demand_pods: s.demandPods,
+        },
+        kubernetes: {
+          connected: true,
+          context: "demo-simulated",
+          current_pods: s.currentPods,
+          deployment: {
+            name: "test-app",
+            spec_replicas: s.demandPods,
+            current_replicas: s.currentPods,
+            ready_replicas: s.currentPods,
+          },
+          pods,
+          autoscaler: {
+            name: "test-app-scaler",
+            min_replicas: 1,
+            max_replicas: 10,
+            poll_interval_seconds: 15,
+            current_replicas: s.currentPods,
+            desired_replicas: s.demandPods,
+            last_predicted_demand: peak.yhat,
+            last_scale_time: new Date(s.lastScaleTs).toISOString(),
+            message: `Demand: ${peak.yhat.toFixed(1)} req/s -> Replicas: ${s.demandPods} (Simulated Healthy)`,
+          },
+        },
+        locust: {
+          reachable: true,
+          managed: true,
+          locust_url: "http://localhost:8089",
+          state: s.users > 0 ? "running" : "stopped",
+          user_count: s.users,
+          target_users: s.users,
+          spawn_rate: s.spawnRate,
+          target_host: el("targetHostInput").value,
+          mode: s.mode,
+          total_rps: actualRps,
+          fail_ratio: 0.0,
+          p95_response_time_ms: s.users > 0 ? Math.round(14 + (s.users / Math.max(1, s.currentPods)) * 0.9) : 0,
+        },
+        pipeline: {
+          locust: s.users > 0 ? "active" : "ready",
+          prometheus: "active",
+          prophet: "active",
+          operator: "active",
+          kubernetes: "active",
+        },
+        timeline: s.timeline,
+      };
+    }
+
+    // --- API Calls ---
+    async function fetchDashboardState() {
+      if (state.demoMode) {
+        render(stepSimulation());
+        return;
+      }
+      try {
+        const res = await fetch("/api/v1/dashboard/state");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        el("errorBanner").classList.remove("show");
+        render(data);
+      } catch (err) {
+        el("errorText").textContent = `Backend unreachable: ${err.message}`;
+        el("errorBanner").classList.add("show");
+      }
+    }
+
+    async function locustAction(endpoint, body) {
+      if (state.demoMode) {
+        const s = state.sim;
+        if (endpoint === "/api/v1/locust/scale") {
+          s.mode = "manual";
+          s.users = Math.max(0, Math.min(1000, body.user_count));
+          if (body.spawn_rate) s.spawnRate = body.spawn_rate;
+        } else if (endpoint === "/api/v1/locust/adjust") {
+          s.mode = "manual";
+          s.users = Math.max(0, Math.min(1000, s.users + body.delta));
+        } else if (endpoint === "/api/v1/locust/stop") {
+          s.mode = "manual";
+          s.users = 0;
+        } else if (endpoint === "/api/v1/locust/mode") {
+          s.mode = body.mode;
+        }
+        state.sliderDirty = false;
+        showToast(`Simulation updated: ${s.users} users (${s.mode})`);
+        render(stepSimulation());
+        return;
+      }
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body || {}),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        state.sliderDirty = false;
+        showToast(`Locust -> ${data.user_count ?? data.target_users ?? 0} users (${data.state})`);
+        await fetchDashboardState();
+      } catch (err) {
+        showToast(`Locust error: ${err.message}`);
+      }
+    }
+
+    // --- Rendering ---
+    function render(data) {
+      state.latestData = data;
+      const capPerPod = data.capacity_per_pod || 20;
+      const curPods = data.kubernetes.current_pods || 0;
+      const demPods = data.forecast.demand_pods || 1;
+      const capRps = curPods * capPerPod;
+      const util = capRps > 0 ? Math.min(999, Math.round((data.current_rps / capRps) * 100)) : 0;
+
+      el("workloadName").textContent = data.workload;
+      el("capacityPerPod").textContent = capPerPod;
+      el("lastUpdated").textContent = `Updated ${fmtTime(data.timestamp)}`;
+
+      // Pipeline pills
+      setPipelinePill("pipe-locust", data.pipeline.locust, `Locust (${data.locust.state})`);
+      setPipelinePill("pipe-prometheus", data.pipeline.prometheus, "Prometheus");
+      setPipelinePill("pipe-prophet", data.pipeline.prophet, "Prophet ML");
+      setPipelinePill("pipe-operator", data.pipeline.operator, "Go Operator");
+      setPipelinePill("pipe-kubernetes", data.pipeline.kubernetes, "K8s Pods");
+      el("modelStatusText").textContent = data.prometheus.model_status || "—";
+
+      // KPIs
+      el("kpiCurrentRps").textContent = Number(data.current_rps || 0).toFixed(1);
+      el("demandSourcePill").textContent = (data.demand_source || "live").toUpperCase();
+      el("kpiUtilization").textContent = capRps > 0 ? `Utilization: ${util}%` : "No running pods";
+      el("kpiClusterCapacity").textContent = `Cap: ${capRps} RPS`;
+
+      el("kpiPredictedRps").textContent = Number(data.forecast.predicted_demand || 0).toFixed(1);
+      el("kpiConfidence").textContent = `95% CI: ${Number(data.forecast.confidence_lower).toFixed(1)} – ${Number(data.forecast.confidence_upper).toFixed(1)}`;
+
+      el("kpiCurrentPods").textContent = curPods;
+      el("kpiReadyPodsUnit").textContent = `/ ${data.kubernetes.deployment.spec_replicas || 0} spec`;
+      el("k8sContextPill").textContent = data.kubernetes.connected ? data.kubernetes.context : "offline";
+      el("k8sContextPill").className = "pill " + (data.kubernetes.connected ? "emerald" : "rose");
+
+      const dotsWrap = el("currentPodDots");
+      dotsWrap.innerHTML = "";
+      const pods = data.kubernetes.pods || [];
+      const totalDots = Math.max(curPods, demPods);
+      for (let i = 0; i < totalDots; i++) {
+        const d = document.createElement("span");
+        if (i < pods.length) {
+          d.className = "pod-dot" + (pods[i].ready ? "" : " pending");
+          d.title = `${pods[i].name} (${pods[i].phase})`;
+        } else if (i < curPods) {
+          d.className = "pod-dot";
+        } else {
+          d.className = "pod-dot ghost";
+          d.title = "Demand pod target";
+        }
+        dotsWrap.appendChild(d);
+      }
+
+      el("kpiDemandPods").textContent = demPods;
+      const diff = demPods - curPods;
+      const deltaPill = el("scalingDeltaPill");
+      if (diff > 0) {
+        deltaPill.textContent = `SCALE UP +${diff}`;
+        deltaPill.className = "pill amber";
+      } else if (diff < 0) {
+        deltaPill.textContent = `SCALE DOWN ${diff}`;
+        deltaPill.className = "pill cyan";
+      } else {
+        deltaPill.textContent = "IN SYNC";
+        deltaPill.className = "pill emerald";
+      }
+
+      const autoscaler = data.kubernetes.autoscaler;
+      const minR = autoscaler ? autoscaler.min_replicas : 1;
+      const maxR = autoscaler ? autoscaler.max_replicas : 10;
+      el("kpiReplicaBounds").textContent = `Bounds: ${minR} – ${maxR}`;
+      el("kpiRawRecommended").textContent = `Raw: ${data.forecast.recommended_replicas}`;
+
+      // Locust KPI & Controls
+      const loc = data.locust;
+      el("kpiLocustUsers").textContent = loc.user_count;
+      el("kpiLocustRps").textContent = `${Number(loc.total_rps || 0).toFixed(1)} req/s`;
+      el("kpiLocustLatency").textContent = `p95: ${loc.p95_response_time_ms || 0} ms`;
+
+      const locPill = el("locustStatePill");
+      const locStatusClass = loc.state === "running" || loc.state === "spawning" ? "active" : (loc.reachable ? "ready" : "offline");
+      locPill.innerHTML = `<span class="dot ${locStatusClass}"></span> ${loc.state}`;
+
+      el("controlActiveUsers").textContent = `${loc.user_count} (target ${loc.target_users})`;
+      el("locustManagedLabel").textContent = loc.reachable ? (loc.managed ? "Managed locally" : "External Locust") : "Offline";
+      el("locustModePill").textContent = loc.mode === "sine_wave" ? "AUTO SINE-WAVE" : "MANUAL";
+      el("locustModePill").className = "pill " + (loc.mode === "sine_wave" ? "violet" : "cyan");
+      el("sineToggleBtn").classList.toggle("active", loc.mode === "sine_wave");
+      el("locustUiLink").href = loc.locust_url || "http://localhost:8089";
+
+      if (!state.sliderDirty && loc.reachable) {
+        const displayVal = loc.target_users || loc.user_count || 0;
+        el("userSlider").value = Math.min(250, displayVal);
+        el("userNumber").value = displayVal;
+      }
+
+      // Pods Fleet
+      el("podCountLabel").textContent = pods.length;
+      el("deploymentSummaryPill").textContent = `${data.kubernetes.deployment.name}: ${curPods}/${data.kubernetes.deployment.spec_replicas}`;
+      const podList = el("podList");
+      if (!data.kubernetes.connected) {
+        podList.innerHTML = `<div style="color:var(--text-secondary);font-size:12.5px;grid-column:1/-1;">Kubernetes cluster not connected (${data.kubernetes.error || "start Minikube/Kind & kubectl"}). Use <strong>Demo Simulation</strong> in the top bar to preview interactive pod scaling offline.</div>`;
+      } else if (pods.length === 0) {
+        podList.innerHTML = `<div style="color:var(--text-secondary);font-size:12.5px;">No pods found for label <code>app=${data.workload}</code>.</div>`;
+      } else {
+        podList.innerHTML = pods.map((p) => {
+          const badgeClass = p.ready ? "emerald" : (p.phase === "Terminating" ? "rose" : "amber");
+          return `
+            <div class="pod-card">
+              <div class="pod-name" title="${p.name}">${p.name}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="pill ${badgeClass}">${p.phase}${p.ready ? " • Ready" : ""}</span>
+                <span style="font-size:11px;color:var(--text-muted);">Restarts: ${p.restarts}</span>
+              </div>
+              <div class="pod-meta">
+                <span>IP: ${p.ip}</span>
+                <span>${p.node}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Operator Card
+      el("operatorNamePill").textContent = autoscaler ? autoscaler.name : "CR missing";
+      el("opBounds").textContent = `${minR} – ${maxR} pods`;
+      el("opPoll").textContent = autoscaler ? `${autoscaler.poll_interval_seconds}s` : "—";
+      el("opLastScale").textContent = autoscaler && autoscaler.last_scale_time ? fmtTime(Date.parse(autoscaler.last_scale_time)) : "—";
+      el("opLocustFail").textContent = `${Number(loc.fail_ratio || 0).toFixed(1)}% fail`;
+      el("opMessage").textContent = autoscaler ? (autoscaler.message || "Reconciling...") : (data.kubernetes.connected ? "PredictiveAutoscaler CR not applied" : "Waiting for cluster connection");
+
+      drawDemandChart(data);
+      drawPodsChart(data);
+    }
+
+    // --- Canvas Charts ---
+    function setupCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(150, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawDemandChart(data) {
+      const canvas = el("demandChart");
+      const { ctx, width, height } = setupCanvas(canvas);
+      const pad = { top: 16, right: 20, bottom: 28, left: 48 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const promHist = (data.prometheus.history || []).map((p) => ({ ts: p.ts, rps: p.rps }));
+      const timelineHist = (data.timeline || []).map((p) => ({ ts: p.ts, rps: p.actual_rps }));
+      const actualPts = promHist.length >= 2 ? promHist : timelineHist;
+      const forecastPts = data.prometheus.forecast || [];
+
+      const capRps = (data.kubernetes.current_pods || 0) * (data.capacity_per_pod || 20);
+      const allTimes = [
+        ...actualPts.map((p) => p.ts),
+        ...forecastPts.map((p) => p.ts),
+      ];
+      const minTs = allTimes.length ? Math.min(...allTimes) : Date.now() - 60000;
+      const maxTs = allTimes.length ? Math.max(...allTimes) : Date.now();
+      const spanTs = Math.max(10000, maxTs - minTs);
+
+      const maxYRaw = Math.max(
+        25,
+        capRps * 1.15,
+        ...actualPts.map((p) => p.rps),
+        ...forecastPts.map((p) => p.upper || p.yhat || 0)
+      );
+      const maxY = Math.ceil(maxYRaw / 10) * 10;
+
+      const xOf = (ts) => pad.left + ((ts - minTs) / spanTs) * plotW;
+      const yOf = (v) => pad.top + plotH - (Math.max(0, v) / maxY) * plotH;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Grid & Y labels
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px Inter, system-ui, sans-serif";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = yOf(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(val.toFixed(0), pad.left - 8, y + 4);
+      }
+
+      // X labels
+      ctx.textAlign = "center";
+      for (let i = 0; i <= 4; i++) {
+        const ts = minTs + (spanTs / 4) * i;
+        ctx.fillText(fmtTime(ts), pad.left + (plotW / 4) * i, height - 8);
+      }
+
+      // Current Pod Capacity horizontal threshold
+      if (capRps > 0) {
+        const cy = yOf(capRps);
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 113, 133, 0.75)";
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, cy);
+        ctx.lineTo(pad.left + plotW, cy);
+        ctx.stroke();
+        ctx.fillStyle = "#fb7185";
+        ctx.textAlign = "left";
+        ctx.fillText(`Pod Capacity (${capRps} RPS)`, pad.left + 8, Math.max(pad.top + 12, cy - 8));
+        ctx.restore();
+      }
+
+      // Confidence Band
+      if (forecastPts.length >= 2) {
+        ctx.save();
+        ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
+        ctx.beginPath();
+        forecastPts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.upper);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        for (let i = forecastPts.length - 1; i >= 0; i--) {
+          ctx.lineTo(xOf(forecastPts[i].ts), yOf(forecastPts[i].lower));
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Actual RPS area + line
+      if (actualPts.length >= 1) {
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, "rgba(34, 211, 238, 0.28)");
+        grad.addColorStop(1, "rgba(34, 211, 238, 0.0)");
+
+        ctx.beginPath();
+        actualPts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.rps);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        if (actualPts.length >= 2) {
+          ctx.save();
+          ctx.lineTo(xOf(actualPts[actualPts.length - 1].ts), pad.top + plotH);
+          ctx.lineTo(xOf(actualPts[0].ts), pad.top + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        actualPts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.rps);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        const last = actualPts[actualPts.length - 1];
+        ctx.fillStyle = "#22d3ee";
+        ctx.beginPath();
+        ctx.arc(xOf(last.ts), yOf(last.rps), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Forecast line + Now divider
+      if (forecastPts.length >= 1) {
+        const nowX = xOf(actualPts.length ? actualPts[actualPts.length - 1].ts : forecastPts[0].ts);
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(nowX, pad.top);
+        ctx.lineTo(nowX, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.fillText("Now", nowX, pad.top + 11);
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        if (actualPts.length) {
+          const last = actualPts[actualPts.length - 1];
+          ctx.moveTo(xOf(last.ts), yOf(last.rps));
+          forecastPts.forEach((p) => ctx.lineTo(xOf(p.ts), yOf(p.yhat)));
+        } else {
+          forecastPts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(xOf(p.ts), yOf(p.yhat));
+            else ctx.lineTo(xOf(p.ts), yOf(p.yhat));
+          });
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      canvas._meta = { actualPts, forecastPts, minTs, spanTs, pad, plotW, plotH, capRps };
+    }
+
+    function drawPodsChart(data) {
+      const canvas = el("podsChart");
+      const { ctx, width, height } = setupCanvas(canvas);
+      const pad = { top: 14, right: 20, bottom: 26, left: 48 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const pts = data.timeline || [];
+      const minTs = pts.length ? pts[0].ts : Date.now() - 60000;
+      const maxTs = pts.length ? pts[pts.length - 1].ts : Date.now();
+      const spanTs = Math.max(10000, maxTs - minTs);
+
+      const maxPods = Math.max(
+        4,
+        ...pts.map((p) => Math.max(p.current_pods || 0, p.demand_pods || 0))
+      );
+
+      const xOf = (ts) => pad.left + ((ts - minTs) / spanTs) * plotW;
+      const yOf = (v) => pad.top + plotH - (v / maxPods) * plotH;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px Inter, system-ui, sans-serif";
+      ctx.lineWidth = 1;
+
+      const steps = Math.min(maxPods, 5);
+      for (let i = 0; i <= steps; i++) {
+        const val = Math.round((maxPods / steps) * i);
+        const y = yOf(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(String(val), pad.left - 8, y + 4);
+      }
+
+      if (pts.length >= 1) {
+        // Current Pods stepped fill + line
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.current_pods);
+          if (idx === 0) ctx.moveTo(x, y);
+          else {
+            ctx.lineTo(x, yOf(pts[idx - 1].current_pods));
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.lineTo(xOf(pts[pts.length - 1].ts), pad.top + plotH);
+        ctx.lineTo(xOf(pts[0].ts), pad.top + plotH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.current_pods);
+          if (idx === 0) ctx.moveTo(x, y);
+          else {
+            ctx.lineTo(x, yOf(pts[idx - 1].current_pods));
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.stroke();
+
+        // Demand Pods dashed stepped line
+        ctx.save();
+        ctx.strokeStyle = "#a78bfa";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = xOf(p.ts), y = yOf(p.demand_pods);
+          if (idx === 0) ctx.moveTo(x, y);
+          else {
+            ctx.lineTo(x, yOf(pts[idx - 1].demand_pods));
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      canvas._meta = { pts, minTs, spanTs, pad, plotW };
+    }
+
+    // Hover tooltips
+    el("demandChart").addEventListener("mousemove", (e) => {
+      const canvas = e.currentTarget;
+      const meta = canvas._meta;
+      const tip = el("demandTooltip");
+      if (!meta || (!meta.actualPts.length && !meta.forecastPts.length)) {
+        tip.style.display = "none";
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const ts = meta.minTs + ((x - meta.pad.left) / meta.plotW) * meta.spanTs;
+      const combined = [
+        ...meta.actualPts.map((p) => ({ ts: p.ts, kind: "Actual", val: p.rps })),
+        ...meta.forecastPts.map((p) => ({ ts: p.ts, kind: "Forecast", val: p.yhat, lower: p.lower, upper: p.upper })),
+      ];
+      let nearest = combined[0];
+      let best = Infinity;
+      for (const p of combined) {
+        const d = Math.abs(p.ts - ts);
+        if (d < best) { best = d; nearest = p; }
+      }
+      if (!nearest) return;
+      tip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;">${fmtTime(nearest.ts)}</div>
+        <div>${nearest.kind}: <strong>${nearest.val.toFixed(2)} req/s</strong></div>
+        ${nearest.lower !== undefined ? `<div style="color:#fcd34d;">CI: ${nearest.lower.toFixed(1)} – ${nearest.upper.toFixed(1)}</div>` : ""}
+        <div style="color:#fda4af;">Capacity: ${meta.capRps} req/s</div>
+      `;
+      tip.style.display = "block";
+      tip.style.left = Math.min(rect.width - 180, Math.max(8, x + 12)) + "px";
+      tip.style.top = "14px";
+    });
+    el("demandChart").addEventListener("mouseleave", () => { el("demandTooltip").style.display = "none"; });
+
+    el("podsChart").addEventListener("mousemove", (e) => {
+      const canvas = e.currentTarget;
+      const meta = canvas._meta;
+      const tip = el("podsTooltip");
+      if (!meta || !meta.pts.length) { tip.style.display = "none"; return; }
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const ts = meta.minTs + ((x - meta.pad.left) / meta.plotW) * meta.spanTs;
+      let nearest = meta.pts[0];
+      let best = Infinity;
+      for (const p of meta.pts) {
+        const d = Math.abs(p.ts - ts);
+        if (d < best) { best = d; nearest = p; }
+      }
+      tip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;">${fmtTime(nearest.ts)}</div>
+        <div style="color:#6ee7b7;">Current Pods: <strong>${nearest.current_pods}</strong></div>
+        <div style="color:#ddd6fe;">Demand Pods: <strong>${nearest.demand_pods}</strong></div>
+        <div style="color:#94a3b8;">Locust Users: ${nearest.locust_users}</div>
+      `;
+      tip.style.display = "block";
+      tip.style.left = Math.min(rect.width - 180, Math.max(8, x + 12)) + "px";
+      tip.style.top = "12px";
+    });
+    el("podsChart").addEventListener("mouseleave", () => { el("podsTooltip").style.display = "none"; });
+
+    // --- Event Listeners ---
+    function resetPolling() {
+      clearInterval(state.timer);
+      if (state.pollMs > 0) {
+        state.timer = setInterval(fetchDashboardState, state.pollMs);
+      }
+    }
+
+    function setDemoMode(on) {
+      state.demoMode = on;
+      if (on) {
+        el("errorBanner").classList.remove("show");
+        if (state.sim.timeline.length === 0) initSimulation();
+      }
+      el("modeBanner").classList.toggle("show", on);
+      el("demoToggleBtn").textContent = on ? "Demo Simulation: ON" : "Demo Simulation: OFF";
+      el("demoToggleBtn").classList.toggle("btn-amber", on);
+      fetchDashboardState();
+    }
+
+    el("demoToggleBtn").addEventListener("click", () => setDemoMode(!state.demoMode));
+    el("exitDemoBtn").addEventListener("click", () => setDemoMode(false));
+
+    el("pollIntervalSelect").addEventListener("change", (e) => {
+      state.pollMs = Number(e.target.value);
+      resetPolling();
+      if (state.pollMs > 0) fetchDashboardState();
+    });
+
+    el("launchLocustBtn").addEventListener("click", () => {
+      locustAction("/api/v1/locust/launch", { target_host: el("targetHostInput").value.trim() });
+    });
+
+    el("stopLocustBtn").addEventListener("click", () => {
+      locustAction("/api/v1/locust/stop", {});
+    });
+
+    document.querySelectorAll(".delta-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.dataset.delta);
+        const rate = Number(el("spawnRateInput").value) || 10;
+        locustAction("/api/v1/locust/adjust", { delta, spawn_rate: rate });
+      });
+    });
+
+    el("userSlider").addEventListener("input", (e) => {
+      state.sliderDirty = true;
+      el("userNumber").value = e.target.value;
+    });
+
+    el("userNumber").addEventListener("input", (e) => {
+      state.sliderDirty = true;
+      el("userSlider").value = Math.min(250, Math.max(0, Number(e.target.value) || 0));
+    });
+
+    el("applyUsersBtn").addEventListener("click", () => {
+      const users = Number(el("userNumber").value) || 0;
+      const rate = Number(el("spawnRateInput").value) || 10;
+      locustAction("/api/v1/locust/scale", {
+        user_count: users,
+        spawn_rate: rate,
+        target_host: el("targetHostInput").value.trim(),
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const users = Number(btn.dataset.users);
+        const rate = Number(btn.dataset.rate) || 10;
+        el("userNumber").value = users;
+        el("userSlider").value = Math.min(250, users);
+        el("spawnRateInput").value = rate;
+        locustAction("/api/v1/locust/scale", {
+          user_count: users,
+          spawn_rate: rate,
+          target_host: el("targetHostInput").value.trim(),
+        });
+      });
+    });
+
+    el("sineToggleBtn").addEventListener("click", () => {
+      const isSine = state.latestData?.locust?.mode === "sine_wave";
+      locustAction("/api/v1/locust/mode", {
+        mode: isSine ? "manual" : "sine_wave",
+        base_load: 20,
+        peak_amplitude: 100,
+        cycle_length: 300,
+        spawn_rate: Number(el("spawnRateInput").value) || 10,
+        target_host: el("targetHostInput").value.trim(),
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.latestData) {
+        drawDemandChart(state.latestData);
+        drawPodsChart(state.latestData);
+      }
+    });
+
+    fetchDashboardState();
+    resetPolling();
+  </script>
+</body>
+</html>
