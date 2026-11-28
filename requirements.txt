@@ -2,12 +2,14 @@
 fastapi
 uvicorn[standard]
 pydantic
+requests
 
-# Data Pipeline & Machine Learning (data_pipeline.py)
+# Data Pipeline & Machine Learning (data_pipeline.py & evaluate_model.py)
 pandas
 prophet
 matplotlib
 PyQt6
+scikit-learn
 
 # Load Testing & Traffic Simulation (locust_script.py)
 locust
