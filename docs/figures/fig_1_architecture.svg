@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" width="820" height="440">
+  <rect width="820" height="440" fill="#ffffff"/>
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-family: "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .group-label { font-family: "Times New Roman", serif; font-size: 12px; font-weight: bold; fill: #1e3a8a; }
+      .box-title { font-family: "Times New Roman", serif; font-size: 11.5px; font-weight: bold; fill: #0f172a; }
+      .box-sub { font-family: "Times New Roman", serif; font-size: 10px; fill: #334155; }
+      .edge-label { font-family: "Times New Roman", serif; font-size: 9.5px; fill: #334155; font-style: italic; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-blue { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-green { fill: #ecfdf5; stroke: #047857; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-amber { fill: #fffbeb; stroke: #b45309; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-purple { fill: #f5f3ff; stroke: #6d28d9; stroke-width: 1.3; rx: 6; ry: 6; }
+      .group { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,3; rx: 8; ry: 8; }
+      .line { stroke: #1e293b; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .line-dashed { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arrow-dashed); }
+    </style>
+  </defs>
+
+  <!-- Group: User & Load -->
+  <rect x="18" y="16" width="235" height="175" class="group"/>
+  <text x="30" y="34" class="group-label">User &amp; Load Simulation</text>
+  <rect x="34" y="48" width="203" height="44" class="box-blue"/>
+<text x="135.5" y="66.0" text-anchor="middle" class="box-title">Live Telemetry Dashboard</text>
+<text x="135.5" y="81.0" text-anchor="middle" class="box-sub">static/dashboard.html (:8000)</text>
+
+  <rect x="34" y="102" width="203" height="36" class="box"/>
+<text x="135.5" y="116.0" text-anchor="middle" class="box-title">LocustManager</text>
+<text x="135.5" y="131.0" text-anchor="middle" class="box-sub">locust_manager.py</text>
+
+  <rect x="34" y="148" width="203" height="34" class="box-amber"/>
+<text x="135.5" y="161.0" text-anchor="middle" class="box-title">Locust Load Generator (:8089)</text>
+<text x="135.5" y="176.0" text-anchor="middle" class="box-sub">Manual &amp; Sine-Wave Traffic</text>
+
+
+  <!-- Group: Kind Cluster -->
+  <rect x="285" y="16" width="517" height="230" class="group"/>
+  <text x="298" y="34" class="group-label">Kind Multi-Node Cluster (kind-testcluster)</text>
+  <rect x="305" y="50" width="150" height="44" class="box"/>
+<text x="380.0" y="68.0" text-anchor="middle" class="box-title">Service: test-app</text>
+<text x="380.0" y="83.0" text-anchor="middle" class="box-sub">ClusterIP :80</text>
+
+  <rect x="495" y="48" width="175" height="48" class="box-green"/>
+<text x="582.5" y="68.0" text-anchor="middle" class="box-title">Deployment: test-app</text>
+<text x="582.5" y="83.0" text-anchor="middle" class="box-sub">nginx:alpine (:80 &amp; :8080)</text>
+
+  <rect x="305" y="118" width="150" height="42" class="box"/>
+<text x="380.0" y="135.0" text-anchor="middle" class="box-title">Service: nginx-status</text>
+<text x="380.0" y="150.0" text-anchor="middle" class="box-sub">Port :8080 (/stub_status)</text>
+
+  <rect x="495" y="118" width="175" height="42" class="box"/>
+<text x="582.5" y="135.0" text-anchor="middle" class="box-title">nginx-exporter</text>
+<text x="582.5" y="150.0" text-anchor="middle" class="box-sub">v1.4.2 (:9113 /metrics)</text>
+
+  <rect x="495" y="182" width="175" height="48" class="box-amber"/>
+<text x="582.5" y="202.0" text-anchor="middle" class="box-title">Prometheus v3.5.0</text>
+<text x="582.5" y="217.0" text-anchor="middle" class="box-sub">Port :9090 (scrape: 5s)</text>
+
+  <rect x="690" y="50" width="98" height="110" class="box-purple"/>
+<text x="739.0" y="101.0" text-anchor="middle" class="box-title">CRD: pa</text>
+<text x="739.0" y="116.0" text-anchor="middle" class="box-sub">test-app-scaler</text>
+
+
+  <!-- Group: ML Service -->
+  <rect x="18" y="268" width="445" height="154" class="group"/>
+  <text x="30" y="286" class="group-label">Python Forecasting &amp; API Service (:8000)</text>
+  <rect x="34" y="302" width="185" height="46" class="box-blue"/>
+<text x="126.5" y="321.0" text-anchor="middle" class="box-title">FastAPI Service (main.py)</text>
+<text x="126.5" y="336.0" text-anchor="middle" class="box-sub">REST API &amp; Background Sampler</text>
+
+  <rect x="250" y="302" width="195" height="46" class="box"/>
+<text x="347.5" y="321.0" text-anchor="middle" class="box-title">Data Pipeline (data_pipeline.py)</text>
+<text x="347.5" y="336.0" text-anchor="middle" class="box-sub">PromQL query_range &amp; 10s Cache</text>
+
+  <rect x="34" y="364" width="185" height="44" class="box"/>
+<text x="126.5" y="382.0" text-anchor="middle" class="box-title">K8s Inspector (k8s_status.py)</text>
+<text x="126.5" y="397.0" text-anchor="middle" class="box-sub">kubectl Deployment &amp; Pod State</text>
+
+  <rect x="250" y="364" width="195" height="44" class="box-purple"/>
+<text x="347.5" y="382.0" text-anchor="middle" class="box-title">Prophet ML Model</text>
+<text x="347.5" y="397.0" text-anchor="middle" class="box-sub">5m Diurnal Seasonality (+120s)</text>
+
+
+  <!-- Group: Go Operator -->
+  <rect x="495" y="268" width="307" height="154" class="group"/>
+  <text x="508" y="286" class="group-label">Go Kubernetes Operator (controller-runtime)</text>
+  <rect x="525" y="314" width="248" height="60" class="box-green"/>
+<text x="649.0" y="340.0" text-anchor="middle" class="box-title">PredictiveAutoscalerReconciler</text>
+<text x="649.0" y="355.0" text-anchor="middle" class="box-sub">controller.go | Clamping &amp; Reconcile</text>
+
+  <text x="649" y="396" text-anchor="middle" class="box-sub">Polls Forecast API every 15s (pollIntervalSeconds)</text>
+
+  <!-- Edges -->
+  <path d="M 135 92 L 135 102" class="line"/>
+  <path d="M 135 138 L 135 148" class="line"/>
+  <path d="M 237 165 L 270 165 L 270 72 L 305 72" class="line"/>
+  <text x="271" y="114" text-anchor="middle" class="edge-label">HTTP</text>
+  <path d="M 455 72 L 495 72" class="line"/>
+  <path d="M 555 96 L 555 108 L 380 108 L 380 118" class="line"/>
+  <path d="M 455 139 L 495 139" class="line"/>
+  <path d="M 582 160 L 582 182" class="line"/>
+  <!-- Prom to Data Pipeline -->
+  <path d="M 495 206 L 347 206 L 347 302" class="line"/>
+  <text x="415" y="199" text-anchor="middle" class="edge-label">PromQL HTTP</text>
+  <!-- Pipeline to Prophet and back to FastAPI -->
+  <path d="M 347 348 L 347 364" class="line"/>
+  <path d="M 250 386 L 234 386 L 234 325 L 219 325" class="line"/>
+  <!-- UI to FastAPI -->
+  <path d="M 34 70 L 8 70 L 8 325 L 34 325" class="line"/>
+  <!-- K8s Inspector -->
+  <path d="M 126 348 L 126 364" class="line"/>
+  <!-- Operator <-> FastAPI -->
+  <path d="M 525 334 L 474 334 L 474 256 L 126 256 L 126 302" class="line"/>
+  <text x="310" y="250" text-anchor="middle" class="edge-label">GET /api/v1/forecast/test-app</text>
+  <!-- Operator -> CRD and Deployment -->
+  <path d="M 739 314 L 739 160" class="line"/>
+  <text x="772" y="255" text-anchor="middle" class="edge-label">Status</text>
+  <path d="M 673 314 L 673 255 L 680 255 L 680 72 L 670 72" class="line"/>
+  <text x="638" y="255" text-anchor="middle" class="edge-label">Scale</text>
+</svg>

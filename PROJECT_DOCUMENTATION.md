@@ -9,7 +9,7 @@
 | **Project Title** | Predictive Autoscaling Layer for Kubernetes |
 | **Institution** | International Institute of Professional Studies (IIPS), Devi Ahilya Vishwavidyalaya (DAVV) |
 | **Academic Term** | Semester VII Project |
-| **Project Mentor** | Shraddha Soni Ma'am |
+| **Project Mentor** | **Shraddha Soni Ma'am** |
 | **Team Member 1** | Sahil Kukreja (Roll No: `IT-2K23-49`) — Kubernetes Infrastructure, CRD & Go Operator |
 | **Team Member 2** | Tanay Shukla (Roll No: `IT-2K23-61`) — ML Forecasting Pipeline, Telemetry & Evaluation |
 | **Project Duration** | September 10, 2026 – November 28, 2026 |
@@ -88,10 +88,10 @@ Modern cloud-native applications deployed on Kubernetes rely heavily on autoscal
 
 The **Predictive Autoscaling Layer for Kubernetes** addresses this limitation by introducing a proactive, machine-learning-driven scaling control plane built using Kubernetes-native abstractions. Developed between **September 10, 2026 and November 28, 2026** by **Sahil Kukreja (`IT-2K23-49`)** and **Tanay Shukla (`IT-2K23-61`)** under the mentorship of **Shraddha Soni Ma'am** at the **International Institute of Professional Studies (IIPS), DAVV**, the system decouples workload forecasting from cluster actuation across a clean, versioned REST contract:
 
-1. **Observability Layer:** An `nginx:alpine` test workload exposes `stub_status` telemetry scraped by `nginx-prometheus-exporter` (`v1.4.2`) and stored by Prometheus (`v3.5.0`) at 5-second resolution.
-2. **Forecasting & Control API Layer:** A Python FastAPI service (`main.py`) queries Prometheus for a 10-minute rolling window of `rate(nginx_http_requests_total[1m])`, fits a **Facebook Prophet** time-series model configured with a 5-minute simulated diurnal Fourier seasonality (`fourier_order=5`), forecasts peak demand 120 seconds ahead with 95% confidence bounds, and computes a capacity-based replica recommendation (`20 RPS/pod`).
-3. **Kubernetes Control Plane Layer:** A custom **Go Kubernetes Operator** built with `controller-runtime` watches a `PredictiveAutoscaler` (`pa`) Custom Resource (`autoscaling.minorproject.io/v1alpha1`), polls the FastAPI forecast service, enforces configurable `minReplicas` / `maxReplicas` safety guardrails, scales the target Deployment proactively, and writes status back to the cluster.
-4. **Live Telemetry & Interactive Load Testing Layer:** An integrated web dashboard (`static/dashboard.html`) and programmatic `LocustManager` (`locust_manager.py`) allow real-time visualization of actual vs. forecasted RPS, pod fleet status across Kind worker nodes, and live manual or sine-wave traffic injection.
+- **Observability Layer:** An `nginx:alpine` test workload exposes `stub_status` telemetry scraped by `nginx-prometheus-exporter` (`v1.4.2`) and stored by Prometheus (`v3.5.0`) at 5-second resolution.
+- **Forecasting & Control API Layer:** A Python FastAPI service (`main.py`) queries Prometheus for a 10-minute rolling window of `rate(nginx_http_requests_total[1m])`, fits a **Facebook Prophet** time-series model configured with a 5-minute simulated diurnal Fourier seasonality (`fourier_order=5`), forecasts peak demand 120 seconds ahead with 95% confidence bounds, and computes a capacity-based replica recommendation (`20 RPS/pod`).
+- **Kubernetes Control Plane Layer:** A custom **Go Kubernetes Operator** built with `controller-runtime` watches a `PredictiveAutoscaler` (`pa`) Custom Resource (`autoscaling.minorproject.io/v1alpha1`), polls the FastAPI forecast service, enforces configurable `minReplicas` / `maxReplicas` safety guardrails, scales the target Deployment proactively, and writes status back to the cluster.
+- **Live Telemetry & Interactive Load Testing Layer:** An integrated web dashboard (`static/dashboard.html`) and programmatic `LocustManager` (`locust_manager.py`) allow real-time visualization of actual vs. forecasted RPS, pod fleet status across Kind worker nodes, and live manual or sine-wave traffic injection.
 
 Offline rolling-origin evaluation on a 1-hour Prometheus dataset (`717` samples) demonstrated that Prophet outperformed a persistence baseline across all tested horizons—achieving **MAE of `0.5397`, `0.5356`, and `0.5858` RPS** at `30s`, `60s`, and `120s` horizons respectively, representing **89.75% to 96.17% MAE reduction** compared to persistence (`5.2676`, `9.7106`, and `15.3147` RPS). Live end-to-end demonstrations on a multi-node **Kind** cluster (`kind-testcluster`) verified proactive scale-up and scale-down up to `6` replicas under `102.5+` RPS simulated load with `0` pod restarts.
 
@@ -158,10 +158,10 @@ While effective for gradual, unpatterned load shifts, this architecture is inher
 
 Reactive autoscaling suffers from an unavoidable **provisioning latency gap** between the onset of a demand surge and the moment newly scaled pods begin serving traffic:
 
-1. **Metric Aggregation Lag:** Exporters and Prometheus scrape intervals, combined with rate-window smoothing (e.g., `rate(...[1m])`), delay the visibility of sudden traffic ramps.
-2. **Control-Loop Lag:** The autoscaler only evaluates metrics periodically.
-3. **Pod Startup Lag:** Once `.spec.replicas` is incremented, the Kubernetes scheduler must bind the Pod to a node, the kubelet must pull or verify container images, start the runtime, and pass startup/readiness probes before `kube-proxy` routes requests to the new endpoint.
-4. **Node Provisioning Lag (in Cloud Clusters):** If existing cluster nodes lack CPU/memory headroom, a cluster autoscaler (such as Karpenter or Cluster Autoscaler) must provision a new VM node, adding tens of seconds to minutes of delay.
+- **Metric Aggregation Lag:** Exporters and Prometheus scrape intervals, combined with rate-window smoothing (e.g., `rate(...[1m])`), delay the visibility of sudden traffic ramps.
+- **Control-Loop Lag:** The autoscaler only evaluates metrics periodically.
+- **Pod Startup Lag:** Once `.spec.replicas` is incremented, the Kubernetes scheduler must bind the Pod to a node, the kubelet must pull or verify container images, start the runtime, and pass startup/readiness probes before `kube-proxy` routes requests to the new endpoint.
+- **Node Provisioning Lag (in Cloud Clusters):** If existing cluster nodes lack CPU/memory headroom, a cluster autoscaler (such as Karpenter or Cluster Autoscaler) must provision a new VM node, adding tens of seconds to minutes of delay.
 
 For workloads with recurring, recognizable traffic patterns—such as daily morning logins, scheduled batch bursts, cyclic API traffic, or business-hour peaks—waiting for utilization thresholds to breach before scaling causes transient **latency spikes, request queuing, HTTP timeouts, or dropped requests**.
 
@@ -200,9 +200,9 @@ The proposed and implemented **Predictive Autoscaling Layer for Kubernetes** int
 
 ### 2.2. Feasibility Study
 
-1. **Technical Feasibility:** All core technologies—Kubernetes (`Kind`), Go (`controller-runtime` `v0.19.0`), Python `3.11`, FastAPI, Facebook Prophet, Prometheus `v3.5.0`, and Locust—are mature, open-source, and interoperate via standard HTTP/JSON and Kubernetes REST APIs. Multi-node local simulation via Kind accurately exercises Pod scheduling across distinct worker nodes (`testcluster-worker` and `testcluster-worker2`) on a single developer workstation.
-2. **Operational Feasibility:** By packaging the Kubernetes controller as a lightweight Go binary (`manager.exe` or distroless container image) and isolating the ML workload in a standalone Python FastAPI service, both teams can develop, test, and restart components independently without disrupting the underlying cluster.
-3. **Economic Feasibility:** The entire stack runs locally using open-source tooling (Docker, Kind, Prometheus, Python, Go) with zero cloud billing required during development and validation, while remaining container-ready for future cloud clusters (e.g., AWS EKS).
+- **Technical Feasibility:** All core technologies—Kubernetes (`Kind`), Go (`controller-runtime` `v0.19.0`), Python `3.11`, FastAPI, Facebook Prophet, Prometheus `v3.5.0`, and Locust—are mature, open-source, and interoperate via standard HTTP/JSON and Kubernetes REST APIs. Multi-node local simulation via Kind accurately exercises Pod scheduling across distinct worker nodes (`testcluster-worker` and `testcluster-worker2`) on a single developer workstation.
+- **Operational Feasibility:** By packaging the Kubernetes controller as a lightweight Go binary (`manager.exe` or distroless container image) and isolating the ML workload in a standalone Python FastAPI service, both teams can develop, test, and restart components independently without disrupting the underlying cluster.
+- **Economic Feasibility:** The entire stack runs locally using open-source tooling (Docker, Kind, Prometheus, Python, Go) with zero cloud billing required during development and validation, while remaining container-ready for future cloud clusters (e.g., AWS EKS).
 
 ### 2.3. Functional Requirements
 
@@ -250,6 +250,7 @@ The initial project proposal defined 13 functional requirements (`FR-01` through
 ### 3.1. Project Scope
 
 **In-Scope (Implemented Semester VII Prototype):**
+
 - Single-workload HTTP request-rate forecasting (`test-app` running `nginx:alpine`) inside a multi-node local Kubernetes cluster (**Kind** `kind-testcluster`).
 - Prometheus + `nginx-prometheus-exporter` metrics scraping pipeline at 5-second intervals.
 - Python Prophet forecasting pipeline with 10-minute lookback, 5-minute diurnal seasonality, 120-second horizon, and `20 RPS/pod` capacity mapping.
@@ -258,6 +259,7 @@ The initial project proposal defined 13 functional requirements (`FR-01` through
 - Go Kubernetes Operator (`operator/`) with `PredictiveAutoscaler` CRD (`autoscaling.minorproject.io/v1alpha1`), reconciliation loop, replica guardrails, and Docker build support.
 
 **Out-of-Scope / Future Production Extensions (Identified in Initial Proposal):**
+
 - Active HPA coexistence/ownership handoff logic.
 - Karpenter node pre-warming integration on AWS EKS.
 - Multi-metric forecasting (combining CPU, memory, latency, and external business calendar regressors).
@@ -265,11 +267,11 @@ The initial project proposal defined 13 functional requirements (`FR-01` through
 
 ### 3.2. Objectives
 
-1. Eliminate reactive autoscaling lag for periodic workloads by predicting incoming HTTP demand 120 seconds in advance.
-2. Design and implement a clean, Kubernetes-native `PredictiveAutoscaler` CRD and Go reconciliation controller.
-3. Build an automated Prometheus-to-Prophet data pipeline and validate forecasting accuracy quantitatively using MAE and RMSE against a persistence baseline.
-4. Provide an interactive web-based observability and load-testing dashboard for live mentor demonstration on a multi-node Kind cluster.
-5. Document system behavior honestly, including edge-case performance under unscheduled sudden traffic spikes.
+- Eliminate reactive autoscaling lag for periodic workloads by predicting incoming HTTP demand 120 seconds in advance.
+- Design and implement a clean, Kubernetes-native `PredictiveAutoscaler` CRD and Go reconciliation controller.
+- Build an automated Prometheus-to-Prophet data pipeline and validate forecasting accuracy quantitatively using MAE and RMSE against a persistence baseline.
+- Provide an interactive web-based observability and load-testing dashboard for live mentor demonstration on a multi-node Kind cluster.
+- Document system behavior honestly, including edge-case performance under unscheduled sudden traffic spikes.
 
 ### 3.3. Technical Stack
 
@@ -290,7 +292,7 @@ The initial project proposal defined 13 functional requirements (`FR-01` through
 
 ### 3.4. Development Methodology
 
-The project followed an **Iterative & Incremental Agile Methodology** over an 11.5-week academic window (**September 10, 2026 – November 28, 2026**). In Agile software engineering, a **sprint** is a fixed-length, time-boxed development cycle (typically two weeks) during which a team plans, builds, integrates, and verifies a potentially shippable increment of the system. Structuring the project into time-boxed sprints allowed the two tracks—**ML Forecasting (Tanay)** and **Kubernetes Operator & Infrastructure (Sahil)**—to progress in parallel while converging at defined integration checkpoints.
+The project followed an **Iterative & Incremental Agile Methodology** over an 11.5-week academic window (**September 10, 2026 – November 28, 2026**). In Agile software engineering, a **sprint** is a fixed-length, time-boxed development cycle (typically two weeks) during which a team plans, builds, integrates, and verifies a potentially shippable increment of the system. Structuring the project into time-boxed sprints allowed the two tracks—**ML Forecasting (Tanay Shukla)** and **Kubernetes Operator & Infrastructure (Sahil Kukreja)**—to progress in parallel while converging at defined integration checkpoints.
 
 ### 3.5. Sprint Breakdown
 
@@ -340,10 +342,10 @@ The project followed an **Iterative & Incremental Agile Methodology** over an 11
 
 ### 3.9. Deliverables
 
-1. **Source Code Repository:** Python ML & FastAPI service, Locust load scripts, Kubernetes manifests, Go operator source (`operator/`), and interactive dashboard (`static/dashboard.html`).
-2. **Custom Resource Definition & Sample Configs:** `crd.yaml`, `demo_app.yaml`, `scaler.yaml`, `prometheus.yaml`, `nginx-exporter.yaml`.
-3. **Evaluation Datasets & Benchmark Scripts:** `evaluate_model.py`, `evaluate_prophet.py`, and recorded CSV datasets (`prometheus_rps_history.csv`, `prometheus_rps_training.csv`, `prometheus_rps_spikes.csv`, `model_comparison_results.csv`).
-4. **Technical Documentation & Live Demonstration:** Comprehensive Markdown documentation (`PROJECT_DOCUMENTATION.md`) with visual figures and live Kind cluster demonstration.
+- **Source Code Repository:** Python ML & FastAPI service, Locust load scripts, Kubernetes manifests, Go operator source (`operator/`), and interactive dashboard (`static/dashboard.html`).
+- **Custom Resource Definition & Sample Configs:** `crd.yaml`, `demo_app.yaml`, `scaler.yaml`, `prometheus.yaml`, `nginx-exporter.yaml`.
+- **Evaluation Datasets & Benchmark Scripts:** `evaluate_model.py`, `evaluate_prophet.py`, and recorded CSV datasets (`prometheus_rps_history.csv`, `prometheus_rps_training.csv`, `prometheus_rps_spikes.csv`, `model_comparison_results.csv`).
+- **Technical Documentation & Live Demonstration:** Comprehensive Markdown documentation (`PROJECT_DOCUMENTATION.md`) with visual figures and live Kind cluster demonstration.
 
 ---
 
@@ -353,81 +355,28 @@ The project followed an **Iterative & Incremental Agile Methodology** over an 11
 
 The system employs a **decoupled three-tier control architecture**:
 
-1. **Data & Workload Plane (Inside Kind Cluster):** Runs the target `test-app` Nginx Deployment, `nginx-status` headless/ClusterIP routing, `nginx-prometheus-exporter`, and Prometheus server.
-2. **Intelligence & Telemetry Plane (Python FastAPI Host Process):** Pulls Prometheus time-series data, trains and caches Prophet forecasts, computes replica recommendations, orchestrates Locust load tests, and serves the live control dashboard.
-3. **Actuation & Control Plane (Go Kubernetes Operator):** Runs the `controller-runtime` manager, watches `PredictiveAutoscaler` resources, polls the intelligence plane over HTTP, enforces safety bounds, and mutates Kubernetes Deployment specs via the Kubernetes API Server.
+- **Data & Workload Plane (Inside Kind Cluster):** Runs the target `test-app` Nginx Deployment, `nginx-status` headless/ClusterIP routing, `nginx-prometheus-exporter`, and Prometheus server.
+- **Intelligence & Telemetry Plane (Python FastAPI Host Process):** Pulls Prometheus time-series data, trains and caches Prophet forecasts, computes replica recommendations, orchestrates Locust load tests, and serves the live control dashboard.
+- **Actuation & Control Plane (Go Kubernetes Operator):** Runs the `controller-runtime` manager, watches `PredictiveAutoscaler` resources, polls the intelligence plane over HTTP, enforces safety bounds, and mutates Kubernetes Deployment specs via the Kubernetes API Server.
 
-```mermaid
-flowchart TD
-    subgraph User_And_UI["User & Interactive Control"]
-        UI["Live Telemetry Dashboard<br/>(static/dashboard.html :8000)"]
-        LocustMgr["LocustManager<br/>(locust_manager.py)"]
-        Locust["Locust Load Generator<br/>(:8089)"]
-    end
-
-    subgraph Kind_Cluster["Kind Multi-Node Cluster (kind-testcluster)"]
-        NginxSvc["Service: test-app (:80)"]
-        NginxPods["Deployment: test-app<br/>nginx:alpine (:80 & :8080/stub_status)"]
-        StatusSvc["Service: nginx-status (:8080)"]
-        Exporter["nginx-prometheus-exporter (:9113)"]
-        Prom["Prometheus v3.5.0 (:9090)<br/>scrape_interval: 5s"]
-        CRD["CRD: PredictiveAutoscaler<br/>(test-app-scaler)"]
-    end
-
-    subgraph ML_Plane["Python Forecasting & API Service (:8000)"]
-        FastAPI["FastAPI Service (main.py)"]
-        Pipeline["Data Pipeline & Cache<br/>(data_pipeline.py)"]
-        Prophet["Prophet Model<br/>(5m Diurnal Seasonality, +120s)"]
-        K8sPoll["K8s Status Inspector<br/>(k8s_status.py / kubectl)"]
-    end
-
-    subgraph Go_Operator["Go Kubernetes Operator"]
-        Reconciler["PredictiveAutoscalerReconciler<br/>(controller.go)"]
-    end
-
-    UI -->|REST Control| FastAPI
-    FastAPI --> LocustMgr
-    LocustMgr -->|HTTP /swarm| Locust
-    Locust -->|HTTP GET /| NginxSvc
-    NginxSvc --> NginxPods
-    NginxPods --> StatusSvc
-    StatusSvc --> Exporter
-    Exporter -->|/metrics| Prom
-    Prom -->|PromQL query_range| Pipeline
-    Pipeline --> Prophet
-    Prophet --> FastAPI
-    FastAPI --> K8sPoll
-    K8sPoll -->|kubectl get| Kind_Cluster
-    Reconciler -->|GET /api/v1/forecast/test-app| FastAPI
-    Reconciler -->|Watch Spec & Update Status| CRD
-    Reconciler -->|Scale spec.replicas| NginxPods
-```
+![End-to-End Predictive Autoscaling System Architecture](docs/figures/fig_1_architecture.svg)
 *Figure 1: End-to-End Predictive Autoscaling System Architecture.*
 
 ### 4.2. High-Level Component & Data Flow Design
 
 Each control cycle transforms raw HTTP traffic into proactive cluster capacity through nine deterministic stages:
 
-1. **Traffic Generation:** Locust virtual users send `HTTP GET /` requests to `http://localhost:8082` (port-forwarded to `svc/test-app:80`).
-2. **Workload Counter Update:** Nginx handles requests on port `80` and updates internal counters exposed via `/stub_status` on port `8080`.
-3. **Metric Translation:** `nginx-prometheus-exporter` scrapes `http://nginx-status:8080/stub_status` and exposes `nginx_http_requests_total` on port `9113`.
-4. **Time-Series Storage:** Prometheus scrapes `nginx-exporter:9113` every `5s` and stores monotonic request counter samples in its TSDB.
-5. **PromQL Aggregation:** `data_pipeline.py` executes `rate(nginx_http_requests_total[1m])` via `/api/v1/query_range` across the past `600s` at `5s` steps.
-6. **Time-Series Forecasting:** If at least `60` observations exist, Prophet fits the 10-minute window and predicts `120` future 1-second steps (`yhat`, `yhat_lower`, `yhat_upper`).
-7. **Peak Capacity Translation:** The maximum predicted `yhat` across the 120s window is divided by `CAPACITY_PER_POD = 20` and rounded up via `ceil(...)`.
-8. **Guardrail Clamping & Scaling:** The Go Operator retrieves the JSON forecast, clamps `recommended_replicas` within `[minReplicas, maxReplicas]`, and updates `Deployment.spec.replicas` if it differs from the current spec.
-9. **Pod Reconciliation:** Kubernetes Scheduler places new pods across `testcluster-worker` and `testcluster-worker2` (or terminates excess pods on scale-down).
+- **Traffic Generation:** Locust virtual users send `HTTP GET /` requests to `http://localhost:8082` (port-forwarded to `svc/test-app:80`).
+- **Workload Counter Update:** Nginx handles requests on port `80` and updates internal counters exposed via `/stub_status` on port `8080`.
+- **Metric Translation:** `nginx-prometheus-exporter` scrapes `http://nginx-status:8080/stub_status` and exposes `nginx_http_requests_total` on port `9113`.
+- **Time-Series Storage:** Prometheus scrapes `nginx-exporter:9113` every `5s` and stores monotonic request counter samples in its TSDB.
+- **PromQL Aggregation:** `data_pipeline.py` executes `rate(nginx_http_requests_total[1m])` via `/api/v1/query_range` across the past `600s` at `5s` steps.
+- **Time-Series Forecasting:** If at least `60` observations exist, Prophet fits the 10-minute window and predicts `120` future 1-second steps (`yhat`, `yhat_lower`, `yhat_upper`).
+- **Peak Capacity Translation:** The maximum predicted `yhat` across the 120s window is divided by `CAPACITY_PER_POD = 20` and rounded up via `ceil(...)`.
+- **Guardrail Clamping & Scaling:** The Go Operator retrieves the JSON forecast, clamps `recommended_replicas` within `[minReplicas, maxReplicas]`, and updates `Deployment.spec.replicas` if it differs from the current spec.
+- **Pod Reconciliation:** Kubernetes Scheduler places new pods across `testcluster-worker` and `testcluster-worker2` (or terminates excess pods on scale-down).
 
-```mermaid
-flowchart LR
-    A["HTTP Requests<br/>(Locust)"] --> B["Nginx Counter<br/>nginx_http_requests_total"]
-    B --> C["PromQL Rate<br/>rate(...[1m]) every 5s"]
-    C --> D["Prophet Fit<br/>600s Window -> +120s"]
-    D --> E["Peak Demand<br/>max(yhat)"]
-    E --> F["Replica Formula<br/>ceil(Peak / 20)"]
-    F --> G["CRD Clamp<br/>[minReplicas, maxReplicas]"]
-    G --> H["K8s Deployment<br/>spec.replicas"]
-```
+![Metric Collection, Forecasting, and Scaling Data Flow](docs/figures/fig_2_data_flow.svg)
 *Figure 2: Metric Collection, Forecasting, and Scaling Data Flow.*
 
 ### 4.3. Custom Resource Definition (CRD) & API Contract Design
@@ -473,12 +422,14 @@ Facebook Prophet decomposes a time series $y(t)$ into trend, seasonality, and er
 $$y(t) = g(t) + s(t) + \varepsilon_t$$
 
 Where:
+
 - $g(t)$ models non-periodic piecewise linear trend over the 10-minute lookback window.
 - $s(t)$ models periodic traffic cycles using a truncated Fourier series:
 
 $$s(t) = \sum_{n=1}^{N} \left( a_n \cos\left(\frac{2\pi n t}{P}\right) + b_n \sin\left(\frac{2\pi n t}{P}\right) \right)$$
 
 With period $P = \frac{5}{1440}$ days (exact 5-minute simulated diurnal cycle) and Fourier order $N = 5$.
+
 - $\varepsilon_t$ captures random Gaussian noise / jitter.
 
 | Parameter | Configured Value | Design Rationale |
@@ -512,85 +463,25 @@ Rather than blocking Kubernetes API watches or triggering synchronous scale hook
 - **Python Background Sampler (`main.py`):** A daemon thread (`_background_sampler`) collects full cluster + Prometheus + Locust snapshots every `3.0s` into a thread-safe `deque(maxlen=240)` (12 minutes of rolling dashboard history).
 - **Locust Sine-Wave Thread (`locust_manager.py`):** When `sine_wave` mode is enabled from the dashboard, a dedicated daemon thread recomputes the diurnal target every `3.0s` and posts updates to Locust's `/swarm` endpoint without blocking FastAPI workers.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Prom as Prometheus (:9090)
-    participant API as FastAPI + Prophet (:8000)
-    participant Op as Go Operator (Reconcile)
-    participant K8s as Kubernetes API (Kind)
-    participant UI as Web Dashboard
-
-    loop Every 3s (Background Sampler)
-        API->>Prom: GET /api/v1/query_range (600s, step=5s)
-        Prom-->>API: Time-series RPS samples
-        Note over API: Fit Prophet if cache > 10s & obs >= 60
-        API->>K8s: kubectl get deployment, pods, pa
-        K8s-->>API: Live Pod & CR state
-    end
-
-    loop Every 15s (pollIntervalSeconds)
-        Op->>K8s: Get PredictiveAutoscaler & Deployment
-        Op->>API: GET /api/v1/forecast/test-app
-        API-->>Op: {predicted_demand, CI, recommended_replicas}
-        Op->>Op: Clamp desiredReplicas in [minReplicas, maxReplicas]
-        alt currentReplicas != desiredReplicas
-            Op->>K8s: Update Deployment spec.replicas
-            K8s-->>Op: Pods scheduled/terminated on worker nodes
-        end
-        Op->>K8s: Update PredictiveAutoscaler .status
-    end
-
-    loop Every 2s (UI Refresh)
-        UI->>API: GET /api/v1/dashboard/state
-        API-->>UI: KPIs, history, forecast curve, 240-pt timeline, fleet
-    end
-```
+![Asynchronous Reconciliation & Telemetry Loop Sequence Diagram](docs/figures/fig_3_sequence_diagram.svg)
 *Figure 3: Asynchronous Reconciliation & Telemetry Loop Sequence Diagram.*
 
 ### 4.6. Container & Kubernetes Deployment Architecture
 
 In the final demonstration environment, Kubernetes workloads run inside a three-node **Kind** cluster (`kind-testcluster`) consisting of one control-plane node and two worker nodes (`testcluster-worker` and `testcluster-worker2`). The Go operator executes locally against the active kubeconfig context (with `--metrics-bind-address=:8083` to avoid port collisions) and can also be compiled into a minimal distroless container via `operator/Dockerfile`.
 
-```mermaid
-flowchart TB
-    subgraph Host["Developer Workstation (Windows + Docker Desktop)"]
-        FastAPI["FastAPI + Prophet (:8000)<br/>Dashboard UI + Forecast API"]
-        LocustProc["Locust Load Engine (:8089)"]
-        OperatorProc["Go Operator (manager.exe)<br/>Metrics :8083 | Health :8081"]
-        PF1["kubectl port-forward<br/>svc/prometheus 9090:9090"]
-        PF2["kubectl port-forward<br/>svc/test-app 8082:80"]
-    end
-
-    subgraph Kind["Kind Cluster: kind-testcluster"]
-        CP["Node: testcluster-control-plane<br/>API Server | Scheduler | CRD Store"]
-        subgraph W1["Node: testcluster-worker"]
-            PodW1["test-app Pods<br/>(e.g., kxw8w, lvmfs, p6bm5)"]
-            PromPod["Prometheus Pod (:9090)"]
-        end
-        subgraph W2["Node: testcluster-worker2"]
-            PodW2["test-app Pods<br/>(e.g., 7xxtp, nd7gl, ql5vp)"]
-            ExpPod["nginx-exporter Pod (:9113)"]
-        end
-    end
-
-    LocustProc -->|:8082| PF2 --> PodW1 & PodW2
-    FastAPI -->|:9090| PF1 --> PromPod
-    OperatorProc -->|GET :8000| FastAPI
-    OperatorProc -->|Kubeconfig API| CP
-    FastAPI -->|kubectl| CP
-```
+![Kind Cluster Multi-Node Deployment Topology](docs/figures/fig_4_cluster_topology.svg)
 *Figure 4: Kind Cluster (`kind-testcluster`) Multi-Node Deployment Topology.*
 
 ### 4.7. Security & Safety Guardrail Design Considerations
 
 Even though the prototype operates in a local demonstration environment without multi-tenant user authentication, several defense-in-depth engineering guardrails were implemented:
 
-1. **Non-Root Distroless Operator Container:** `operator/Dockerfile` uses a multi-stage build compiling a static Linux binary (`CGO_ENABLED=0`) into `gcr.io/distroless/static:nonroot` running as `USER 65532:65532`, eliminating shells and package managers from the runtime image.
-2. **Declarative CRD Schema Validation:** `operator/config/crd.yaml` enforces `openAPIV3Schema` validation requiring `targetDeployment`, `predictionURL`, `minReplicas >= 1`, and `maxReplicas >= 1`.
-3. **Strict Replica Clamping:** Both `main.py` (`_compute_replicas`) and `controller.go` independently clamp `desiredReplicas` between `minReplicas` and `maxReplicas`, ensuring an anomalous forecast cannot scale replicas to `0` (service outage) or unbounded values (cluster exhaustion).
-4. **Input Validation via Pydantic:** All Locust control payloads (`LocustScaleRequest`, `LocustAdjustRequest`, `LocustModeRequest`) validate integer bounds (`user_count` in `[0, 1000]`, `spawn_rate` in `[1, 200]`, `cycle_length` in `[30, 3600]`) before dispatching subprocess or HTTP commands.
-5. **Prometheus-First Non-Negative Sanitization:** All RPS forecasts and confidence bounds are floored via `max(0.0, ...)` so Prophet never emits physically meaningless negative request rates.
+- **Non-Root Distroless Operator Container:** `operator/Dockerfile` uses a multi-stage build compiling a static Linux binary (`CGO_ENABLED=0`) into `gcr.io/distroless/static:nonroot` running as `USER 65532:65532`, eliminating shells and package managers from the runtime image.
+- **Declarative CRD Schema Validation:** `operator/config/crd.yaml` enforces `openAPIV3Schema` validation requiring `targetDeployment`, `predictionURL`, `minReplicas >= 1`, and `maxReplicas >= 1`.
+- **Strict Replica Clamping:** Both `main.py` (`_compute_replicas`) and `controller.go` independently clamp `desiredReplicas` between `minReplicas` and `maxReplicas`, ensuring an anomalous forecast cannot scale replicas to `0` (service outage) or unbounded values (cluster exhaustion).
+- **Input Validation via Pydantic:** All Locust control payloads (`LocustScaleRequest`, `LocustAdjustRequest`, `LocustModeRequest`) validate integer bounds (`user_count` in `[0, 1000]`, `spawn_rate` in `[1, 200]`, `cycle_length` in `[30, 3600]`) before dispatching subprocess or HTTP commands.
+- **Prometheus-First Non-Negative Sanitization:** All RPS forecasts and confidence bounds are floored via `max(0.0, ...)` so Prophet never emits physically meaningless negative request rates.
 
 ### 4.8. Scalability & Fault Tolerance
 
@@ -600,10 +491,10 @@ Even though the prototype operates in a local demonstration environment without 
 
 ### 4.9. System Advantages
 
-1. **Proactive Capacity Readiness:** Pods are scheduled and warmed *before* peak RPS arrives, eliminating reactive scaling lag on periodic workloads.
-2. **Kubernetes-Native UX:** Cluster administrators configure scaling declaratively via `kubectl apply -f scaler.yaml` and inspect state via `kubectl get pa`.
-3. **Transparent ML Observability:** Rather than acting as a black box, the dashboard plots live RPS alongside Prophet's future trajectory, 95% confidence band, current pod capacity line, and per-node pod health.
-4. **Interactive Mentor Demo Capability:** Built-in `Demo Scenario Presets` (`Calm`, `Moderate`, `Heavy`, `Sudden Spike`) and `Auto Sine-Wave` toggle allow instant reproducible load testing from the browser.
+- **Proactive Capacity Readiness:** Pods are scheduled and warmed *before* peak RPS arrives, eliminating reactive scaling lag on periodic workloads.
+- **Kubernetes-Native UX:** Cluster administrators configure scaling declaratively via `kubectl apply -f scaler.yaml` and inspect state via `kubectl get pa`.
+- **Transparent ML Observability:** Rather than acting as a black box, the dashboard plots live RPS alongside Prophet's future trajectory, 95% confidence band, current pod capacity line, and per-node pod health.
+- **Interactive Mentor Demo Capability:** Built-in `Demo Scenario Presets` (`Calm`, `Moderate`, `Heavy`, `Sudden Spike`) and `Auto Sine-Wave` toggle allow instant reproducible load testing from the browser.
 
 ---
 
@@ -612,12 +503,14 @@ Even though the prototype operates in a local demonstration environment without 
 ### 5.1. Development Approach
 
 The team adopted an **incremental, contract-first Agile approach**:
-1. **Contract-First Interface:** Before full integration, both team members agreed on the `ForecastResponse` JSON schema (`target_workload`, `forecast_horizon_seconds`, `predicted_demand`, `confidence_lower`, `confidence_upper`, `recommended_replicas`), allowing `main.py` to serve dummy forecasts early (`c6955e0`) while the Go operator and Prophet pipeline matured independently.
-2. **Empirical Validation Before Actuation:** Offline evaluation (`evaluate_prophet.py` and `evaluate_model.py`) validated Prophet's MAE/RMSE against a persistence baseline on real Prometheus CSV snapshots before connecting the model to live cluster scaling.
+
+- **Contract-First Interface:** Before full integration, both team members agreed on the `ForecastResponse` JSON schema (`target_workload`, `forecast_horizon_seconds`, `predicted_demand`, `confidence_lower`, `confidence_upper`, `recommended_replicas`), allowing `main.py` to serve dummy forecasts early (`c6955e0`) while the Go operator and Prophet pipeline matured independently.
+- **Empirical Validation Before Actuation:** Offline evaluation (`evaluate_prophet.py` and `evaluate_model.py`) validated Prophet's MAE/RMSE against a persistence baseline on real Prometheus CSV snapshots before connecting the model to live cluster scaling.
 
 ### 5.2. Agile Implementation
 
 In Agile development, work is organized into iterative **sprints**—short, fixed-length cycles (2 weeks each in this project) that start with planning, proceed through coding and testing, and conclude with a reviewable working artifact.
+
 - **Backlog & Prioritization:** Functional requirements (`FR-01`–`FR-13`) from the approved proposal were prioritized into core prototype deliverables (metric ingestion, Prophet forecast, CRD + Go controller, dashboard) vs. post-prototype extensions (Karpenter, HPA handoff).
 - **Iterative Checkpoints:** Regular mentor reviews with **Shraddha Soni Ma'am** guided scope refinement—moving from early dummy endpoints (Sep 10) to full Prophet + Operator integration (Nov 1), to a live multi-node Kind interactive dashboard (Nov 29).
 
@@ -652,12 +545,14 @@ In Agile development, work is organized into iterative **sprints**—short, fixe
 ### 6.2. Metrics Collection & Prometheus Pipeline Implementation
 
 The observability pipeline begins inside [operator/config/demo_app.yaml](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/operator/config/demo_app.yaml), which configures Nginx via a ConfigMap (`nginx-metrics-conf`) to listen on two ports:
+
 - **Port `80`:** Serves the standard Nginx root page for simulated user requests.
 - **Port `8080`:** Exposes `/stub_status` (`stub_status; allow all;`), selected internally by the `nginx-status` Service ([nginx-status-service.yaml](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/nginx-status-service.yaml)).
 
 The [nginx-exporter.yaml](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/nginx-exporter.yaml) Deployment runs `nginx/nginx-prometheus-exporter:1.4.2` with `--nginx.scrape-uri=http://nginx-status:8080/stub_status` and exposes metrics on port `9113`. Finally, [prometheus.yaml](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/prometheus.yaml) deploys `prom/prometheus:v3.5.0` configured with `scrape_interval: 5s` targeting `nginx-exporter:9113`.
 
 To capture offline datasets for training and evaluation, three dedicated scripts were implemented:
+
 - [collect_prometheus_history.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/collect_prometheus_history.py): Queries `rate(nginx_http_requests_total[30s])` for 15 minutes (`180` samples) into `prometheus_rps_history.csv`.
 - [collect_training_data.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/collect_training_data.py): Queries `rate(nginx_http_requests_total[1m])` for 60 minutes (`3600s`) at `5s` intervals into `prometheus_rps_training.csv`.
 - [collect_spike_data.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/collect_spike_data.py): Queries `rate(nginx_http_requests_total[1m])` for 10 minutes (`600s`) during burst traffic into `prometheus_rps_spikes.csv`.
@@ -666,12 +561,13 @@ To capture offline datasets for training and evaluation, three dedicated scripts
 
 The live forecasting logic resides in [data_pipeline.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/data_pipeline.py):
 
-1. **`_query_prometheus_range(window_seconds=600, step="5s", timeout=30.0)`:** Queries `PROMETHEUS_URL/api/v1/query_range` for `rate(nginx_http_requests_total[1m])`, converts Unix timestamps into Pandas `datetime` (`ds`) and numeric RPS (`y`), drops NaNs, and sorts chronologically.
-2. **`_fit_and_predict(df_prophet, horizon_seconds=120)`:** Instantiates `Prophet` with default daily/weekly/yearly seasonalities disabled, adds `simulated_diurnal` seasonality (`period=5/1440`, `fourier_order=5`, `seasonality_mode="additive"`), fits `df_prophet`, creates a 1-second frequency future dataframe for `120` periods, and returns the forecast tail.
-3. **`train_and_forecast()`:** Validates `len(df) >= 60` (`MIN_OBSERVATIONS`), invokes `_fit_and_predict`, logs `30s`/`60s`/`120s` horizons, and returns the peak `yhat`, `yhat_lower`, and `yhat_upper` values clamped at `>= 0.0`.
-4. **`get_dashboard_telemetry()`:** Thread-safe, non-raising wrapper with a `10s` cache (`_forecast_lock`, `_forecast_cache`) that returns Prometheus connectivity status, warm-up progress (`Warming up Prophet (X/60 samples)`), the trailing `120` history points, and every 5th future forecast point (5-second spacing) for smooth dashboard rendering.
+- **`_query_prometheus_range(window_seconds=600, step="5s", timeout=30.0)`:** Queries `PROMETHEUS_URL/api/v1/query_range` for `rate(nginx_http_requests_total[1m])`, converts Unix timestamps into Pandas `datetime` (`ds`) and numeric RPS (`y`), drops NaNs, and sorts chronologically.
+- **`_fit_and_predict(df_prophet, horizon_seconds=120)`:** Instantiates `Prophet` with default daily/weekly/yearly seasonalities disabled, adds `simulated_diurnal` seasonality (`period=5/1440`, `fourier_order=5`, `seasonality_mode="additive"`), fits `df_prophet`, creates a 1-second frequency future dataframe for `120` periods, and returns the forecast tail.
+- **`train_and_forecast()`:** Validates `len(df) >= 60` (`MIN_OBSERVATIONS`), invokes `_fit_and_predict`, logs `30s`/`60s`/`120s` horizons, and returns the peak `yhat`, `yhat_lower`, and `yhat_upper` values clamped at `>= 0.0`.
+- **`get_dashboard_telemetry()`:** Thread-safe, non-raising wrapper with a `10s` cache (`_forecast_lock`, `_forecast_cache`) that returns Prometheus connectivity status, warm-up progress (`Warming up Prophet (X/60 samples)`), the trailing `120` history points, and every 5th future forecast point (5-second spacing) for smooth dashboard rendering.
 
 Offline benchmarking is implemented in two scripts:
+
 - [evaluate_prophet.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/evaluate_prophet.py): Performs a chronological split on `prometheus_rps_history.csv` (first `120` samples for training, remaining samples for testing the 3rd cycle) and computes MAE/RMSE.
 - [evaluate_model.py](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/evaluate_model.py): Implements a rigorous **rolling-origin evaluation** over `prometheus_rps_training.csv` using a 10-minute sliding training window (`TRAINING_WINDOW`), stepping every `EVALUATION_INTERVAL = 30` seconds across horizons `[30, 60, 120]`, matching actuals within `MATCH_TOLERANCE = 3s`, and saving comparative predictions (`prophet_prediction` vs. `persistence_prediction`) to `model_comparison_results.csv`.
 
@@ -694,38 +590,15 @@ The Kubernetes control plane in `operator/` implements a standard `controller-ru
 - **API Registration & Types ([operator/api/v1alpha1/types.go](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/operator/api/v1alpha1/types.go)):** Defines `PredictiveAutoscaler`, `PredictiveAutoscalerList`, `PredictiveAutoscalerSpec`, `PredictiveAutoscalerStatus`, and deep-copy methods (`DeepCopyInto`, `DeepCopy`, `DeepCopyObject`) registered with `autoscaling.minorproject.io/v1alpha1`.
 - **Manager Entrypoint ([operator/main.go](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/operator/main.go)):** Registers `clientgoscheme`, `appsv1`, and `autoscalingv1alpha1` schemes, parses CLI flags (`--metrics-bind-address`, `--health-probe-bind-address`, `--leader-elect`), configures Zap development logging, attaches a `5s` timeout `http.Client` to `PredictiveAutoscalerReconciler`, and registers `/healthz` and `/readyz` checks.
 - **Reconciliation State Machine ([operator/controllers/controller.go](file:///D:/SEM%20VII%20project/predictive_kubernets_forecasting/operator/controllers/controller.go)):**
-  1. Fetches the `PredictiveAutoscaler` CR (`client.IgnoreNotFound(err)`).
-  2. Resolves `pollInterval` (default `30s`, configured `15s` in `scaler.yaml`).
-  3. Fetches the target `appsv1.Deployment`; if missing, sets `Error: target deployment '...' not found` and requeues after `pollInterval`.
-  4. Calls `fetchForecast(pa.Spec.PredictionURL)`; on HTTP or JSON decode failure, logs error, sets `Warning: ML service unreachable: ...`, and requeues after `10s`.
-  5. Clamps `forecast.RecommendedReplicas` between `pa.Spec.MinReplicas` and `pa.Spec.MaxReplicas`.
-  6. Compares `currentReplicas` vs. `desiredReplicas`; if different, mutates `deployment.Spec.Replicas`, updates via `r.Update`, and records `pa.Status.LastScaleTime`. If `r.Update` fails (e.g., optimistic concurrency conflict), logs error and retries in `5s`.
-  7. Updates `.status` (`CurrentReplicas`, `DesiredReplicas`, `LastPredictedDemand`, `Message`) via `r.Status().Update`.
+  - Fetches the `PredictiveAutoscaler` CR (`client.IgnoreNotFound(err)`).
+  - Resolves `pollInterval` (default `30s`, configured `15s` in `scaler.yaml`).
+  - Fetches the target `appsv1.Deployment`; if missing, sets `Error: target deployment '...' not found` and requeues after `pollInterval`.
+  - Calls `fetchForecast(pa.Spec.PredictionURL)`; on HTTP or JSON decode failure, logs error, sets `Warning: ML service unreachable: ...`, and requeues after `10s`.
+  - Clamps `forecast.RecommendedReplicas` between `pa.Spec.MinReplicas` and `pa.Spec.MaxReplicas`.
+  - Compares `currentReplicas` vs. `desiredReplicas`; if different, mutates `deployment.Spec.Replicas`, updates via `r.Update`, and records `pa.Status.LastScaleTime`. If `r.Update` fails (e.g., optimistic concurrency conflict), logs error and retries in `5s`.
+  - Updates `.status` (`CurrentReplicas`, `DesiredReplicas`, `LastPredictedDemand`, `Message`) via `r.Status().Update`.
 
-```mermaid
-stateDiagram-v2
-    [*] --> FetchCR: Reconcile Triggered
-    FetchCR --> DeploymentCheck: CR Found
-    FetchCR --> [*]: CR Deleted (IgnoreNotFound)
-
-    DeploymentCheck --> QueryML: Target Deployment Found
-    DeploymentCheck --> RequeuePoll: Not Found (Update Status Error)
-
-    QueryML --> ClampReplicas: HTTP 200 JSON Decoded
-    QueryML --> Requeue10s: Timeout / HTTP Error (Warning Status)
-
-    ClampReplicas --> CompareReplicas: Bound in [minReplicas, maxReplicas]
-    CompareReplicas --> ScaleDeployment: current != desired
-    CompareReplicas --> UpdateHealthyStatus: current == desired
-
-    ScaleDeployment --> UpdateHealthyStatus: Update Succeeded (Set LastScaleTime)
-    ScaleDeployment --> Requeue5s: Update Conflict / Error
-
-    UpdateHealthyStatus --> RequeuePoll: Status Updated (Healthy)
-    RequeuePoll --> FetchCR: After pollIntervalSeconds
-    Requeue10s --> FetchCR: After 10s
-    Requeue5s --> FetchCR: After 5s
-```
+![PredictiveAutoscaler Operator State Machine](docs/figures/fig_5_operator_state_machine.svg)
 *Figure 5: `PredictiveAutoscaler` Operator State Machine.*
 
 ---
@@ -734,10 +607,10 @@ stateDiagram-v2
 
 ### 7.1. Testing Objectives
 
-1. **Forecast Accuracy Validation:** Verify that Prophet outperforms a naïve persistence baseline across short (`30s`), medium (`60s`), and scaling-relevant (`120s`) forecast horizons on periodic traffic.
-2. **Closed-Loop Cluster Actuation:** Confirm that the Go operator accurately parses FastAPI JSON responses, scales `test-app` replicas up and down in Kind, and distributes pods across worker nodes.
-3. **Boundary & Guardrail Enforcement:** Ensure `minReplicas` and `maxReplicas` constraints are never violated and that transient outages (Prometheus down, ML service unreachable, missing Deployment) do not crash the operator or dashboard.
-4. **Burst Behavior Characterization:** Analyze system behavior under sudden, unscheduled load spikes (`locust_spike.py`) to quantify operational boundaries.
+- **Forecast Accuracy Validation:** Verify that Prophet outperforms a naïve persistence baseline across short (`30s`), medium (`60s`), and scaling-relevant (`120s`) forecast horizons on periodic traffic.
+- **Closed-Loop Cluster Actuation:** Confirm that the Go operator accurately parses FastAPI JSON responses, scales `test-app` replicas up and down in Kind, and distributes pods across worker nodes.
+- **Boundary & Guardrail Enforcement:** Ensure `minReplicas` and `maxReplicas` constraints are never violated and that transient outages (Prometheus down, ML service unreachable, missing Deployment) do not crash the operator or dashboard.
+- **Burst Behavior Characterization:** Analyze system behavior under sudden, unscheduled load spikes (`locust_spike.py`) to quantify operational boundaries.
 
 ### 7.2. Test Cases
 
@@ -829,10 +702,13 @@ When components start up or encounter temporary disconnection, predictable error
 
 - **Operator — ML Service Unreachable:**
   `pa.Status.Message = "Warning: ML service unreachable: GET http://127.0.0.1:8000/api/v1/forecast/test-app failed: ..."` (requeues in `10s`).
+
 - **Operator — Missing Target Deployment:**
   `pa.Status.Message = "Error: target deployment 'test-app' not found"` (requeues in `pollInterval`).
+
 - **Dashboard Telemetry — Prophet Warm-up (`< 60` samples):**
   `model_status = "Warming up Prophet (34/60 samples)"`, `model_ready = false`.
+
 - **Dashboard Frontend — Backend Restart / Fetch Failure:**
   Red error banner displayed at top of UI (`Backend unreachable: Failed to fetch`, visible in Figure 6) while preserving previously rendered chart state until connectivity resumes.
 
@@ -913,24 +789,24 @@ Quantitative rolling-origin evaluation over 1 hour of Prometheus telemetry confi
 
 ### 10.2. Future Scope
 
-1. **Hybrid Predictive + Reactive HPA Coordination (`FR-08`):** Implement an ownership/coordination state machine where the Go operator raises `HPA.spec.minReplicas` ahead of predicted peaks while allowing native HPA to absorb unscheduled sudden spikes.
-2. **Karpenter Node Pre-Warming (`FR-09`):** Integrate with Karpenter on AWS EKS so predicted pod counts exceeding available cluster CPU/memory trigger proactive EC2 node provisioning.
-3. **Confidence-Aware & Stabilized Scaling:** Incorporate `confidence_upper` / `confidence_lower` spread thresholds (`FR-05`) and configurable scale-down cooldown windows to prevent replica flapping.
-4. **Multi-Model & Multi-Metric Benchmarking:** Evaluate LSTM, Temporal Fusion Transformers, or Gradient Boosted Trees alongside Prophet using combined Prometheus features (RPS, p95 latency, CPU, and memory) and external event regressors.
-5. **In-Cluster Packaging via Helm:** Package Prometheus, the Python ML FastAPI Deployment, RBAC manifests, CRD, and containerized Go operator (`operator/Dockerfile`) into a single `helm install` chart.
+- **Hybrid Predictive + Reactive HPA Coordination (`FR-08`):** Implement an ownership/coordination state machine where the Go operator raises `HPA.spec.minReplicas` ahead of predicted peaks while allowing native HPA to absorb unscheduled sudden spikes.
+- **Karpenter Node Pre-Warming (`FR-09`):** Integrate with Karpenter on AWS EKS so predicted pod counts exceeding available cluster CPU/memory trigger proactive EC2 node provisioning.
+- **Confidence-Aware & Stabilized Scaling:** Incorporate `confidence_upper` / `confidence_lower` spread thresholds (`FR-05`) and configurable scale-down cooldown windows to prevent replica flapping.
+- **Multi-Model & Multi-Metric Benchmarking:** Evaluate LSTM, Temporal Fusion Transformers, or Gradient Boosted Trees alongside Prophet using combined Prometheus features (RPS, p95 latency, CPU, and memory) and external event regressors.
+- **In-Cluster Packaging via Helm:** Package Prometheus, the Python ML FastAPI Deployment, RBAC manifests, CRD, and containerized Go operator (`operator/Dockerfile`) into a single `helm install` chart.
 
 ---
 
 ## 11. Bibliography
 
-1. **Kubernetes Documentation — Horizontal Pod Autoscaling:** *Horizontal Pod Autoscaler Walkthrough & Algorithm Details*, Cloud Native Computing Foundation (CNCF). https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
-2. **Kubernetes Operator Pattern & `controller-runtime`:** *Kubebuilder Book & sigs.k8s.io/controller-runtime Documentation*, CNCF. https://book.kubebuilder.io/
-3. **Taylor, S. J., & Letham, B. (2018):** *Forecasting at Scale*, The American Statistician, 72(1), 37–45 (Facebook Prophet). https://facebook.github.io/prophet/
-4. **Prometheus Documentation:** *PromQL Querying & HTTP API (`/api/v1/query_range`)*, CNCF. https://prometheus.io/docs/prometheus/latest/querying/api/
-5. **Kind (Kubernetes in Docker):** *Multi-Node Local Kubernetes Clusters*, Kubernetes SIGs. https://kind.sigs.k8s.io/
-6. **FastAPI & Pydantic Documentation:** *Modern Python Web APIs and Schema Validation*. https://fastapi.tiangolo.com/
-7. **Locust Documentation:** *An Open Source Load Testing Tool & Custom `LoadTestShape` Classes*. https://docs.locust.io/
-8. **Karpenter Documentation:** *Just-in-Time Nodes for Kubernetes*. https://karpenter.sh/
+- **Kubernetes Documentation — Horizontal Pod Autoscaling:** *Horizontal Pod Autoscaler Walkthrough & Algorithm Details*, Cloud Native Computing Foundation (CNCF). https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+- **Kubernetes Operator Pattern & `controller-runtime`:** *Kubebuilder Book & sigs.k8s.io/controller-runtime Documentation*, CNCF. https://book.kubebuilder.io/
+- **Taylor, S. J., & Letham, B. (2018):** *Forecasting at Scale*, The American Statistician, 72(1), 37–45 (Facebook Prophet). https://facebook.github.io/prophet/
+- **Prometheus Documentation:** *PromQL Querying & HTTP API (`/api/v1/query_range`)*, CNCF. https://prometheus.io/docs/prometheus/latest/querying/api/
+- **Kind (Kubernetes in Docker):** *Multi-Node Local Kubernetes Clusters*, Kubernetes SIGs. https://kind.sigs.k8s.io/
+- **FastAPI & Pydantic Documentation:** *Modern Python Web APIs and Schema Validation*. https://fastapi.tiangolo.com/
+- **Locust Documentation:** *An Open Source Load Testing Tool & Custom `LoadTestShape` Classes*. https://docs.locust.io/
+- **Karpenter Documentation:** *Just-in-Time Nodes for Kubernetes*. https://karpenter.sh/
 
 ---
 

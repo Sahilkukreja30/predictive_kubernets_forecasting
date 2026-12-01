@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="820" height="420">
+  <rect width="820" height="420" fill="#ffffff"/>
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-family: "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .group-label { font-family: "Times New Roman", serif; font-size: 12px; font-weight: bold; fill: #1e3a8a; }
+      .box-title { font-family: "Times New Roman", serif; font-size: 11.5px; font-weight: bold; fill: #0f172a; }
+      .box-sub { font-family: "Times New Roman", serif; font-size: 10px; fill: #334155; }
+      .edge-label { font-family: "Times New Roman", serif; font-size: 9.5px; fill: #334155; font-style: italic; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-blue { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-green { fill: #ecfdf5; stroke: #047857; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-amber { fill: #fffbeb; stroke: #b45309; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-purple { fill: #f5f3ff; stroke: #6d28d9; stroke-width: 1.3; rx: 6; ry: 6; }
+      .group { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,3; rx: 8; ry: 8; }
+      .line { stroke: #1e293b; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .line-dashed { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arrow-dashed); }
+    </style>
+  </defs>
+
+  <!-- Lifelines -->
+  <rect x="22" y="16" width="130" height="36" class="box-amber"/>
+<text x="87.0" y="30.0" text-anchor="middle" class="box-title">Prometheus</text>
+<text x="87.0" y="45.0" text-anchor="middle" class="box-sub">:9090</text>
+
+  <rect x="182" y="16" width="140" height="36" class="box-blue"/>
+<text x="252.0" y="30.0" text-anchor="middle" class="box-title">FastAPI + Prophet</text>
+<text x="252.0" y="45.0" text-anchor="middle" class="box-sub">:8000</text>
+
+  <rect x="352" y="16" width="130" height="36" class="box-green"/>
+<text x="417.0" y="30.0" text-anchor="middle" class="box-title">Go Operator</text>
+<text x="417.0" y="45.0" text-anchor="middle" class="box-sub">controller.go</text>
+
+  <rect x="512" y="16" width="130" height="36" class="box-purple"/>
+<text x="577.0" y="30.0" text-anchor="middle" class="box-title">Kind API Server</text>
+<text x="577.0" y="45.0" text-anchor="middle" class="box-sub">Deployment &amp; CRD</text>
+
+  <rect x="672" y="16" width="126" height="36" class="box"/>
+<text x="735.0" y="30.0" text-anchor="middle" class="box-title">Web Dashboard</text>
+<text x="735.0" y="45.0" text-anchor="middle" class="box-sub">dashboard.html</text>
+
+
+  <line x1="87" y1="52" x2="87" y2="402" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <line x1="252" y1="52" x2="252" y2="402" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <line x1="417" y1="52" x2="417" y2="402" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <line x1="577" y1="52" x2="577" y2="402" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <line x1="735" y1="52" x2="735" y2="402" stroke="#94a3b8" stroke-dasharray="4,3"/>
+
+  <!-- Loop 1: Background Sampler -->
+  <rect x="28" y="66" width="585" height="92" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="35" y="80" class="group-label">Loop: Every 3s (Python Background Sampler)</text>
+  <path d="M 252 94 L 87 94" class="line"/>
+  <text x="170" y="90" text-anchor="middle" class="edge-label">GET /api/v1/query_range (600s)</text>
+  <path d="M 87 114 L 252 114" class="line-dashed"/>
+  <text x="170" y="110" text-anchor="middle" class="edge-label">5s RPS Time-Series (Fit Prophet if cache &gt; 10s)</text>
+  <path d="M 252 134 L 577 134" class="line"/>
+  <text x="415" y="130" text-anchor="middle" class="edge-label">kubectl get deployment, pods, pa</text>
+  <path d="M 577 150 L 252 150" class="line-dashed"/>
+
+  <!-- Loop 2: Operator Reconcile -->
+  <rect x="220" y="172" width="393" height="148" fill="none" stroke="#047857" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="228" y="186" class="group-label">Loop: Every 15s (Go Operator Reconcile)</text>
+  <path d="M 417 202 L 577 202" class="line"/>
+  <text x="497" y="198" text-anchor="middle" class="edge-label">Get PredictiveAutoscaler &amp; Deployment</text>
+  <path d="M 417 226 L 252 226" class="line"/>
+  <text x="335" y="222" text-anchor="middle" class="edge-label">GET /api/v1/forecast/test-app</text>
+  <path d="M 252 248 L 417 248" class="line-dashed"/>
+  <text x="335" y="244" text-anchor="middle" class="edge-label">{predicted_demand, CI, recommended_replicas}</text>
+  <path d="M 417 278 L 577 278" class="line"/>
+  <text x="497" y="274" text-anchor="middle" class="edge-label">Clamp [min, max] -&gt; Update spec.replicas</text>
+  <path d="M 417 306 L 577 306" class="line"/>
+  <text x="497" y="302" text-anchor="middle" class="edge-label">Update PredictiveAutoscaler .status</text>
+
+  <!-- Loop 3: Dashboard UI -->
+  <rect x="220" y="334" width="546" height="58" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="228" y="348" class="group-label">Loop: Every 2s (Dashboard Refresh)</text>
+  <path d="M 735 362 L 252 362" class="line"/>
+  <text x="495" y="358" text-anchor="middle" class="edge-label">GET /api/v1/dashboard/state</text>
+  <path d="M 252 382 L 735 382" class="line-dashed"/>
+  <text x="495" y="378" text-anchor="middle" class="edge-label">KPIs, Forecast Curve, 240-pt Timeline, Pod Fleet</text>
+</svg>

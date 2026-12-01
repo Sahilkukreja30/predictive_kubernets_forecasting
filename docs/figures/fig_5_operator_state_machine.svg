@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320">
+  <rect width="820" height="320" fill="#ffffff"/>
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-family: "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .group-label { font-family: "Times New Roman", serif; font-size: 12px; font-weight: bold; fill: #1e3a8a; }
+      .box-title { font-family: "Times New Roman", serif; font-size: 11.5px; font-weight: bold; fill: #0f172a; }
+      .box-sub { font-family: "Times New Roman", serif; font-size: 10px; fill: #334155; }
+      .edge-label { font-family: "Times New Roman", serif; font-size: 9.5px; fill: #334155; font-style: italic; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-blue { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-green { fill: #ecfdf5; stroke: #047857; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-amber { fill: #fffbeb; stroke: #b45309; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-purple { fill: #f5f3ff; stroke: #6d28d9; stroke-width: 1.3; rx: 6; ry: 6; }
+      .group { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,3; rx: 8; ry: 8; }
+      .line { stroke: #1e293b; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .line-dashed { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arrow-dashed); }
+    </style>
+  </defs>
+
+  <circle cx="48" cy="60" r="10" fill="#0f172a"/>
+  <rect x="86" y="36" width="150" height="48" class="box-blue"/>
+<text x="161.0" y="56.0" text-anchor="middle" class="box-title">Fetch CR (pa)</text>
+<text x="161.0" y="71.0" text-anchor="middle" class="box-sub">Reconcile Triggered</text>
+
+  <rect x="282" y="36" width="166" height="48" class="box"/>
+<text x="365.0" y="56.0" text-anchor="middle" class="box-title">Check Deployment</text>
+<text x="365.0" y="71.0" text-anchor="middle" class="box-sub">Get targetDeployment</text>
+
+  <rect x="494" y="36" width="160" height="48" class="box-purple"/>
+<text x="574.0" y="56.0" text-anchor="middle" class="box-title">Query ML API</text>
+<text x="574.0" y="71.0" text-anchor="middle" class="box-sub">GET forecast/{workload}</text>
+
+
+  <rect x="682" y="134" width="122" height="48" class="box-amber"/>
+<text x="743.0" y="154.0" text-anchor="middle" class="box-title">Requeue 10s</text>
+<text x="743.0" y="169.0" text-anchor="middle" class="box-sub">ML Unreachable</text>
+
+  <rect x="282" y="134" width="166" height="48" class="box-amber"/>
+<text x="365.0" y="154.0" text-anchor="middle" class="box-title">Requeue Poll</text>
+<text x="365.0" y="169.0" text-anchor="middle" class="box-sub">Deployment Missing</text>
+
+
+  <rect x="494" y="134" width="160" height="48" class="box-blue"/>
+<text x="574.0" y="154.0" text-anchor="middle" class="box-title">Clamp Replicas</text>
+<text x="574.0" y="169.0" text-anchor="middle" class="box-sub">[minReplicas, maxReplicas]</text>
+
+  <rect x="494" y="232" width="160" height="48" class="box"/>
+<text x="574.0" y="252.0" text-anchor="middle" class="box-title">Compare Replicas</text>
+<text x="574.0" y="267.0" text-anchor="middle" class="box-sub">current vs desired</text>
+
+  <rect x="254" y="232" width="180" height="48" class="box-green"/>
+<text x="344.0" y="252.0" text-anchor="middle" class="box-title">Scale Deployment</text>
+<text x="344.0" y="267.0" text-anchor="middle" class="box-sub">Patch spec &amp; LastScaleTime</text>
+
+  <rect x="24" y="232" width="178" height="48" class="box-green"/>
+<text x="113.0" y="252.0" text-anchor="middle" class="box-title">Update CR Status</text>
+<text x="113.0" y="267.0" text-anchor="middle" class="box-sub">Set Healthy &amp; Requeue Poll</text>
+
+
+  <path d="M 58 60 L 86 60" class="line"/>
+  <path d="M 236 60 L 282 60" class="line"/>
+  <path d="M 448 60 L 494 60" class="line"/>
+  <text x="471" y="53" text-anchor="middle" class="edge-label">Found</text>
+
+  <path d="M 365 84 L 365 134" class="line"/>
+  <text x="402" y="112" text-anchor="middle" class="edge-label">Not Found</text>
+
+  <path d="M 654 60 L 743 60 L 743 134" class="line"/>
+  <text x="700" y="53" text-anchor="middle" class="edge-label">HTTP Error</text>
+
+  <path d="M 574 84 L 574 134" class="line"/>
+  <text x="606" y="112" text-anchor="middle" class="edge-label">200 OK</text>
+
+  <path d="M 574 182 L 574 232" class="line"/>
+  <path d="M 494 256 L 434 256" class="line"/>
+  <text x="464" y="248" text-anchor="middle" class="edge-label">Diff</text>
+
+  <path d="M 254 256 L 202 256" class="line"/>
+  <path d="M 574 280 L 574 302 L 113 302 L 113 280" class="line"/>
+  <text x="345" y="296" text-anchor="middle" class="edge-label">current == desired (No Scale Needed)</text>
+
+  <path d="M 113 232 L 113 84" class="line-dashed"/>
+  <text x="65" y="160" text-anchor="middle" class="edge-label">After 15s</text>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" width="820" height="350">
+  <rect width="820" height="350" fill="#ffffff"/>
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-family: "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .group-label { font-family: "Times New Roman", serif; font-size: 12px; font-weight: bold; fill: #1e3a8a; }
+      .box-title { font-family: "Times New Roman", serif; font-size: 11.5px; font-weight: bold; fill: #0f172a; }
+      .box-sub { font-family: "Times New Roman", serif; font-size: 10px; fill: #334155; }
+      .edge-label { font-family: "Times New Roman", serif; font-size: 9.5px; fill: #334155; font-style: italic; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-blue { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-green { fill: #ecfdf5; stroke: #047857; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-amber { fill: #fffbeb; stroke: #b45309; stroke-width: 1.3; rx: 6; ry: 6; }
+      .box-purple { fill: #f5f3ff; stroke: #6d28d9; stroke-width: 1.3; rx: 6; ry: 6; }
+      .group { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,3; rx: 8; ry: 8; }
+      .line { stroke: #1e293b; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .line-dashed { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arrow-dashed); }
+    </style>
+  </defs>
+
+  <rect x="16" y="16" width="320" height="318" class="group"/>
+  <text x="28" y="35" class="group-label">Developer Host (Windows + Docker Desktop)</text>
+  <rect x="36" y="52" width="280" height="48" class="box-blue"/>
+<text x="176.0" y="72.0" text-anchor="middle" class="box-title">FastAPI + Prophet Service (:8000)</text>
+<text x="176.0" y="87.0" text-anchor="middle" class="box-sub">REST API + Live Dashboard UI</text>
+
+  <rect x="36" y="114" width="280" height="44" class="box-amber"/>
+<text x="176.0" y="132.0" text-anchor="middle" class="box-title">Locust Load Engine (:8089)</text>
+<text x="176.0" y="147.0" text-anchor="middle" class="box-sub">Manual &amp; Auto Sine-Wave Shapes</text>
+
+  <rect x="36" y="172" width="280" height="48" class="box-green"/>
+<text x="176.0" y="192.0" text-anchor="middle" class="box-title">Go Operator (manager.exe)</text>
+<text x="176.0" y="207.0" text-anchor="middle" class="box-sub">Metrics :8083 | Health :8081</text>
+
+  <rect x="36" y="234" width="280" height="38" class="box"/>
+<text x="176.0" y="249.0" text-anchor="middle" class="box-title">kubectl port-forward svc/prometheus</text>
+<text x="176.0" y="264.0" text-anchor="middle" class="box-sub">localhost:9090 -&gt; Cluster :9090</text>
+
+  <rect x="36" y="282" width="280" height="38" class="box"/>
+<text x="176.0" y="297.0" text-anchor="middle" class="box-title">kubectl port-forward svc/test-app</text>
+<text x="176.0" y="312.0" text-anchor="middle" class="box-sub">localhost:8082 -&gt; Cluster :80</text>
+
+
+  <rect x="366" y="16" width="438" height="318" class="group"/>
+  <text x="378" y="35" class="group-label">Kind Cluster: kind-testcluster</text>
+
+  <!-- Control plane -->
+  <rect x="386" y="50" width="398" height="52" class="box-purple"/>
+<text x="585.0" y="72.0" text-anchor="middle" class="box-title">Node: testcluster-control-plane</text>
+<text x="585.0" y="87.0" text-anchor="middle" class="box-sub">Kube-API Server | Scheduler | PredictiveAutoscaler CRD</text>
+
+
+  <!-- Worker 1 -->
+  <rect x="386" y="120" width="190" height="198" class="group"/>
+  <text x="396" y="138" class="group-label">testcluster-worker</text>
+  <rect x="398" y="150" width="166" height="42" class="box-green"/>
+<text x="481.0" y="167.0" text-anchor="middle" class="box-title">test-app-68f4fc66-kxw8w</text>
+<text x="481.0" y="182.0" text-anchor="middle" class="box-sub">10.244.2.18 (Running)</text>
+
+  <rect x="398" y="200" width="166" height="42" class="box-green"/>
+<text x="481.0" y="217.0" text-anchor="middle" class="box-title">test-app-68f4fc66-lvmfs</text>
+<text x="481.0" y="232.0" text-anchor="middle" class="box-sub">10.244.2.17 (Running)</text>
+
+  <rect x="398" y="250" width="166" height="54" class="box-amber"/>
+<text x="481.0" y="273.0" text-anchor="middle" class="box-title">test-app-68f4fc66-p6bm5</text>
+<text x="481.0" y="288.0" text-anchor="middle" class="box-sub">10.244.2.22 + Prometheus</text>
+
+
+  <!-- Worker 2 -->
+  <rect x="594" y="120" width="190" height="198" class="group"/>
+  <text x="604" y="138" class="group-label">testcluster-worker2</text>
+  <rect x="606" y="150" width="166" height="42" class="box-green"/>
+<text x="689.0" y="167.0" text-anchor="middle" class="box-title">test-app-68f4fc66-7xxtp</text>
+<text x="689.0" y="182.0" text-anchor="middle" class="box-sub">10.244.1.19 (Running)</text>
+
+  <rect x="606" y="200" width="166" height="42" class="box-green"/>
+<text x="689.0" y="217.0" text-anchor="middle" class="box-title">test-app-68f4fc66-nd7gl</text>
+<text x="689.0" y="232.0" text-anchor="middle" class="box-sub">10.244.1.18 (Running)</text>
+
+  <rect x="606" y="250" width="166" height="54" class="box-green"/>
+<text x="689.0" y="273.0" text-anchor="middle" class="box-title">test-app-68f4fc66-ql5vp</text>
+<text x="689.0" y="288.0" text-anchor="middle" class="box-sub">10.244.1.15 + Exporter</text>
+
+
+  <!-- Cross connections -->
+  <path d="M 316 196 L 350 196 L 350 76 L 386 76" class="line"/>
+  <path d="M 316 253 L 398 277" class="line"/>
+  <path d="M 316 301 L 348 301 L 348 171 L 398 171" class="line"/>
+  <path d="M 316 76 L 334 76 L 334 196 L 316 196" class="line-dashed"/>
+</svg>
